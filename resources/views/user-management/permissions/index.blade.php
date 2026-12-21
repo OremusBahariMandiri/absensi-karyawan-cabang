@@ -20,7 +20,7 @@
         </a>
     </div>
 
-    <div class="table-modern-wrap">
+    <div class="table-modern-wrap d-none d-md-block">
         <table id="permissionsTable" class="table table-modern mb-0 w-100">
             <thead>
                 <tr>
@@ -60,6 +60,47 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    <div class="generic-card-list d-md-none" id="permissionsCardList">
+        @forelse ($permissions as $index => $permission)
+            <div class="generic-card">
+                <div class="generic-card-header">
+                    <span class="generic-card-number">{{ $index + 1 }}</span>
+                    <div class="cell-main flex-grow-1">
+                        <div class="cell-avatar"><i class="bi bi-key"></i></div>
+                        <div class="cell-title">{{ $permission->name }}</div>
+                    </div>
+                </div>
+
+                <div class="generic-card-grid">
+                    <div class="generic-card-field">
+                        <div class="generic-card-label">Dipakai di Role</div>
+                        <div class="generic-card-value"><span class="chip"><i class="bi bi-shield-check"></i> {{ $permission->roles_count }}</span></div>
+                    </div>
+                </div>
+
+                <div class="generic-card-desc">{{ $permission->description ?? 'Tidak ada deskripsi.' }}</div>
+
+                <div class="generic-card-actions">
+                    <a href="{{ route('user-management.permissions.edit', $permission) }}" class="btn-icon-action edit" title="Edit">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <form action="{{ route('user-management.permissions.destroy', $permission) }}" method="POST" onsubmit="return confirm('Hapus permission ini?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn-icon-action delete" title="Hapus">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        @empty
+            <div class="empty-state py-4">
+                <div class="empty-icon"><i class="bi bi-key"></i></div>
+                <h6>Belum ada data permission</h6>
+            </div>
+        @endforelse
     </div>
 
     <style>

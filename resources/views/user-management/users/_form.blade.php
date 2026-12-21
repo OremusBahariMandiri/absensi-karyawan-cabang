@@ -39,8 +39,8 @@
     </div>
     <div class="col-md-4">
         <label class="form-label">Perusahaan</label>
-        <select name="perusahaan_id" id="perusahaanSelect" class="form-select">
-            <option value="">-- Pilih Perusahaan --</option>
+        <select name="perusahaan_id" id="perusahaanSelect" class="form-select select2-form" data-placeholder="Pilih Perusahaan">
+            <option value=""></option>
             @foreach ($perusahaans as $perusahaan)
                 <option value="{{ $perusahaan->id }}" {{ (string) $selectedPerusahaan === (string) $perusahaan->id ? 'selected' : '' }}>
                     {{ $perusahaan->nama_perusahaan }}
@@ -50,8 +50,8 @@
     </div>
     <div class="col-md-4">
         <label class="form-label">Lokasi Kerja</label>
-        <select name="lokasi_kerja_id" id="lokasiKerjaSelect" class="form-select">
-            <option value="">-- Pilih Lokasi Kerja --</option>
+        <select name="lokasi_kerja_id" id="lokasiKerjaSelect" class="form-select select2-form" data-placeholder="Pilih Lokasi Kerja">
+            <option value=""></option>
             @foreach ($lokasiKerjas as $lokasi)
                 <option value="{{ $lokasi->id }}"
                     class="lokasi-option"
@@ -65,8 +65,8 @@
     </div>
     <div class="col-md-4">
         <label class="form-label">Jam Kerja</label>
-        <select name="jam_kerja_id" class="form-select">
-            <option value="">-- Pilih Jam Kerja --</option>
+        <select name="jam_kerja_id" class="form-select select2-form" data-placeholder="Pilih Jam Kerja">
+            <option value=""></option>
             @foreach ($jamKerjas as $jam)
                 <option value="{{ $jam->id }}" {{ old('jam_kerja_id', $user->jam_kerja_id ?? '') == $jam->id ? 'selected' : '' }}>
                     {{ $jam->nama_jam_kerja }} ({{ $jam->waktu_mulai->format('H:i') }}-{{ $jam->waktu_pulang->format('H:i') }})
@@ -76,8 +76,8 @@
     </div>
     <div class="col-md-4">
         <label class="form-label">Role</label>
-        <select name="role_id" class="form-select">
-            <option value="">-- Tanpa Role --</option>
+        <select name="role_id" class="form-select select2-form" data-placeholder="Pilih Role">
+            <option value=""></option>
             @foreach ($roles as $role)
                 <option value="{{ $role->id }}" {{ old('role_id', $user->role_id ?? '') == $role->id ? 'selected' : '' }}>
                     {{ $role->name }}
@@ -87,7 +87,7 @@
     </div>
     <div class="col-md-4">
         <label class="form-label">Status</label>
-        <select name="status" class="form-select">
+        <select name="status" class="form-select select2-form" data-placeholder="-- Pilih Status --">
             <option value="aktif" {{ old('status', $user->status ?? 'aktif') === 'aktif' ? 'selected' : '' }}>Aktif</option>
             <option value="tidak_aktif" {{ old('status', $user->status ?? '') === 'tidak_aktif' ? 'selected' : '' }}>Tidak Aktif</option>
         </select>
@@ -103,27 +103,44 @@
     </div>
 </div>
 
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
 <script>
     (function () {
-        const perusahaanSelect = document.getElementById('perusahaanSelect');
-        const lokasiSelect = document.getElementById('lokasiKerjaSelect');
-        const lokasiOptions = Array.from(lokasiSelect.querySelectorAll('.lokasi-option'));
+        $('.select2-form').select2({
+            theme: 'default',
+            width: '100%',
+        });
+
+        var $perusahaanSelect = $('#perusahaanSelect');
+        var $lokasiSelect = $('#lokasiKerjaSelect');
 
         function refreshLokasiOptions() {
-            const perusahaanId = perusahaanSelect.value;
+            var perusahaanId = $perusahaanSelect.val();
+            var currentLokasi = $lokasiSelect.val();
+            var stillValid = false;
 
-            lokasiOptions.forEach(function (option) {
-                const matches = !perusahaanId || option.dataset.perusahaanId === perusahaanId;
-                option.hidden = !matches;
-                option.disabled = !matches;
+            $lokasiSelect.find('.lokasi-option').each(function () {
+                var matches = !perusahaanId || $(this).data('perusahaan-id') == perusahaanId;
+                $(this).prop('disabled', !matches);
 
-                if (!matches && option.selected) {
-                    lokasiSelect.value = '';
+                if (matches && $(this).val() === currentLokasi) {
+                    stillValid = true;
                 }
+            });
+
+            if (!stillValid) {
+                $lokasiSelect.val('');
+            }
+
+            $lokasiSelect.select2('destroy').select2({
+                theme: 'default',
+                width: '100%',
             });
         }
 
-        perusahaanSelect.addEventListener('change', refreshLokasiOptions);
+        $perusahaanSelect.on('change', refreshLokasiOptions);
         refreshLokasiOptions();
     })();
 </script>

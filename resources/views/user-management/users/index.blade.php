@@ -5,22 +5,37 @@
 
 @push('styles')
     <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
 @endpush
 
 @section('content')
     <x-page-header title="Master Pengguna" />
 
     <div class="data-toolbar">
-        <div class="search-box">
-            <i class="bi bi-search"></i>
-            <input type="text" id="dtSearchInput" class="form-control" placeholder="Cari nama, NRK, atau email...">
+        <div class="d-flex align-items-center gap-2 flex-wrap" style="flex: 1;">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" id="dtSearchInput" class="form-control" placeholder="Cari nama, NRK, atau email...">
+            </div>
+            <select id="filterRole" class="filter-select2" style="width: 200px;" data-placeholder="Pilih Role">
+                <option value=""></option>
+                @foreach ($roles as $role)
+                    <option value="{{ $role->name }}">{{ $role->name }}</option>
+                @endforeach
+            </select>
+            <select id="filterLokasi" class="filter-select2" style="width: 220px;" data-placeholder="Pilih Lokasi Kerja">
+                <option value=""></option>
+                @foreach ($lokasiKerjas as $lokasi)
+                    <option value="{{ $lokasi->nama_lokasi }}">{{ $lokasi->nama_lokasi }}</option>
+                @endforeach
+            </select>
         </div>
         <a href="{{ route('user-management.users.create') }}" class="btn-add">
             <i class="bi bi-plus-lg"></i> Tambah
         </a>
     </div>
 
-    <div class="table-modern-wrap">
+    <div class="table-modern-wrap d-none d-md-block">
         <table id="usersTable" class="table table-modern mb-0 w-100">
             <thead>
                 <tr>
@@ -80,6 +95,67 @@
         </table>
     </div>
 
+    <div class="generic-card-list d-md-none" id="usersCardList">
+        @forelse ($users as $index => $user)
+            <div class="generic-card"
+                data-role="{{ $user->role->name ?? 'Tanpa role' }}"
+                data-lokasi="{{ $user->lokasiKerja->nama_lokasi ?? '-' }}">
+                <div class="generic-card-header">
+                    <span class="generic-card-number">{{ $index + 1 }}</span>
+                    <div class="cell-main flex-grow-1">
+                        <div class="cell-avatar">{{ strtoupper(substr($user->nama_karyawan, 0, 1)) }}</div>
+                        <div>
+                            <div class="cell-title">{{ $user->nama_karyawan }}</div>
+                            <div class="cell-subtitle">{{ $user->email }}</div>
+                        </div>
+                    </div>
+                    @if ($user->status === 'aktif')
+                        <span class="badge-status is-aktif">Aktif</span>
+                    @else
+                        <span class="badge-status is-nonaktif">Tidak Aktif</span>
+                    @endif
+                </div>
+
+                <div class="generic-card-grid">
+                    <div class="generic-card-field">
+                        <div class="generic-card-label">NRK</div>
+                        <div class="generic-card-value">{{ $user->nrk }}</div>
+                    </div>
+                    <div class="generic-card-field">
+                        <div class="generic-card-label">Departemen / Jabatan</div>
+                        <div class="generic-card-value">{{ $user->departemen ?? '-' }} &middot; {{ $user->jabatan ?? '-' }}</div>
+                    </div>
+                    <div class="generic-card-field">
+                        <div class="generic-card-label">Role</div>
+                        <div class="generic-card-value"><i class="bi bi-shield-check"></i> {{ $user->role->name ?? 'Tanpa role' }}</div>
+                    </div>
+                    <div class="generic-card-field">
+                        <div class="generic-card-label">Perusahaan / Lokasi Kerja</div>
+                        <div class="generic-card-value">{{ $user->perusahaan->nama_perusahaan ?? '-' }} &middot; {{ $user->lokasiKerja->nama_lokasi ?? '-' }}</div>
+                    </div>
+                </div>
+
+                <div class="generic-card-actions">
+                    <a href="{{ route('user-management.users.edit', $user) }}" class="btn-icon-action edit" title="Edit">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <form action="{{ route('user-management.users.destroy', $user) }}" method="POST" onsubmit="return confirm('Hapus pengguna ini?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn-icon-action delete" title="Hapus">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        @empty
+            <div class="empty-state py-4">
+                <div class="empty-icon"><i class="bi bi-people"></i></div>
+                <h6>Belum ada data pengguna</h6>
+            </div>
+        @endforelse
+    </div>
+
     <style>
         .child-row-panel {
             display: flex;
@@ -111,6 +187,7 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script>
         function childRowContent(tr) {
             var data = $(tr).data();
@@ -129,6 +206,30 @@
         }
 
         $(function () {
+            $('.filter-select2').each(function () {
+                $(this).select2({
+                    theme: 'default',
+                    width: 'resolve',
+                    placeholder: $(this).data('placeholder'),
+                    allowClear: true,
+                    minimumResultsForSearch: 0,
+                });
+            });
+
+            var filterRole = '';
+            var filterLokasi = '';
+
+            $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+                if (settings.nTable.id !== 'usersTable') {
+                    return true;
+                }
+                var tr = settings.aoData[dataIndex].nTr;
+                var d = $(tr).data();
+                if (filterRole && d.role !== filterRole) return false;
+                if (filterLokasi && d.lokasi !== filterLokasi) return false;
+                return true;
+            });
+
             var table = $('#usersTable').DataTable({
                 ordering: false,
                 pagingType: 'simple_numbers',
@@ -181,6 +282,27 @@
                     row.child(childRowContent(tr.get(0))).show();
                     tr.addClass('shown');
                 }
+            });
+
+            function filterKartuMobileUsers() {
+                $('#usersCardList > .generic-card').each(function () {
+                    var d = $(this).data();
+                    var cocokRole = !filterRole || d.role === filterRole;
+                    var cocokLokasi = !filterLokasi || d.lokasi === filterLokasi;
+                    $(this).toggleClass('d-none', !(cocokRole && cocokLokasi));
+                });
+            }
+
+            $('#filterRole').on('change', function () {
+                filterRole = this.value;
+                table.draw();
+                filterKartuMobileUsers();
+            });
+
+            $('#filterLokasi').on('change', function () {
+                filterLokasi = this.value;
+                table.draw();
+                filterKartuMobileUsers();
             });
         });
     </script>
