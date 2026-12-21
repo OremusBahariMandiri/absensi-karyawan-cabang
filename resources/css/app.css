@@ -152,7 +152,8 @@
 }
 
 [data-bs-theme="dark"] .pagination .page-item.disabled .page-link {
-    color: var(--brand-200);
+    color: var(--sc-text-muted);
+    opacity: 0.6;
 }
 
 [data-bs-theme="dark"] .form-control,
@@ -985,10 +986,12 @@ body {
     color: #fff;
     background: var(--accent-amber);
     box-shadow: 0 8px 18px rgba(240, 103, 90, 0.3);
+    text-decoration: none;
 }
 
 .btn-add:hover {
     color: #fff;
+    text-decoration: none;
     transform: translateY(-2px);
     box-shadow: 0 12px 22px rgba(240, 103, 90, 0.4);
 }
@@ -1820,3 +1823,175 @@ body.cmdk-open {
         display: none;
     }
 }
+
+/* ===== Reusable in-page header (breadcrumb + title), opt-in via @section('inline_header') ===== */
+.page-header-inline {
+    margin-bottom: 1.25rem;
+}
+
+.page-header-inline .page-header-breadcrumb {
+    margin-top: 0;
+    margin-bottom: 0.4rem;
+}
+
+.page-title {
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--sc-text);
+    margin: 0;
+}
+
+/* ===== DataTables.net — expand-row tables (reusable across list pages) ===== */
+table.dataTable > tbody > tr > td.dt-control {
+    cursor: pointer;
+    text-align: center;
+    width: 72px;
+}
+
+table.dataTable > tbody > tr > td.dt-control:before,
+table.dataTable > tbody > tr > td.dt-control:after {
+    display: none !important;
+    content: none !important;
+}
+
+/* Merged expand-toggle + row number cell */
+.dt-expand-cell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+}
+
+.dt-expand-cell i {
+    display: inline-block;
+    font-size: 0.85rem;
+    color: var(--sc-text-muted);
+    transition: transform 0.25s ease, color 0.2s ease;
+    transform: rotate(0deg);
+}
+
+.dt-row-num {
+    color: var(--sc-text-muted);
+    font-variant-numeric: tabular-nums;
+    transition: color 0.2s ease;
+}
+
+table.dataTable > tbody > tr > td.dt-control:hover .dt-expand-cell i,
+table.dataTable > tbody > tr > td.dt-control:hover .dt-row-num {
+    color: var(--brand-900);
+}
+
+table.dataTable > tbody > tr.shown > td.dt-control .dt-expand-cell i {
+    transform: rotate(90deg);
+    color: var(--brand-700);
+}
+
+table.dataTable > tbody > tr.shown > td.dt-control .dt-row-num {
+    color: var(--brand-700);
+}
+
+table.dataTable > tbody > tr.shown > td {
+    border-bottom: none;
+}
+
+/* Header stays clean/static like other master tables (no sort carets) */
+table.dataTable thead,
+table.dataTable thead th {
+    background-color: var(--brand-100) !important;
+}
+
+.table-modern-wrap table.dataTable thead th:first-child {
+    border-top-left-radius: 17px;
+}
+
+.table-modern-wrap table.dataTable thead th:last-child {
+    border-top-right-radius: 17px;
+}
+
+table.dataTable thead .dt-column-order,
+table.dataTable thead th.dt-orderable-asc span.dt-column-order,
+table.dataTable thead th.dt-orderable-desc span.dt-column-order {
+    display: none !important;
+}
+
+div.dt-container {
+    width: 100%;
+    margin: 0;
+}
+
+.table-modern-wrap table.dataTable,
+.table-modern-wrap div.dt-container,
+.table-modern-wrap .dt-layout-row,
+.table-modern-wrap .dt-layout-table,
+.table-modern-wrap div.dt-container > .row {
+    margin: 0 !important;
+}
+
+.table-modern-wrap div.dt-container > .row {
+    --bs-gutter-x: 0;
+    --bs-gutter-y: 0;
+}
+
+.table-modern-wrap .dt-layout-cell {
+    padding: 0 !important;
+}
+
+.table-modern-wrap > *:first-child,
+.table-modern-wrap div.dt-container > *:first-child {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+/* Keep the DataTables wrapper card-colored so only thead is lavender,
+   and remove Bootstrap row/col padding around the table so the header
+   runs edge-to-edge under the card's rounded corners (matching Roles). */
+.table-modern-wrap div.dt-container {
+    background: var(--surface-card);
+    border-radius: 18px;
+}
+
+.table-modern-wrap div.dt-container > .row:has(table),
+.table-modern-wrap div.dt-container > .row.dt-layout-table {
+    background: transparent;
+    padding: 0 !important;
+}
+
+.table-modern-wrap div.dt-container > .row:has(table) > *,
+.table-modern-wrap div.dt-container > .row.dt-layout-table > * {
+    padding: 0 !important;
+}
+
+.table-modern-wrap table.dataTable > tbody {
+    background: var(--surface-card);
+}
+
+/* Footer info/pagination row stays card-colored with a subtle 1px divider */
+.table-modern-wrap div.dt-container > .row:last-child:not(:has(table)) {
+    background: var(--surface-card);
+    border-top: 1px solid var(--brand-100);
+    padding: 0.25rem 0.25rem 0;
+}
+
+div.dt-container .dt-info {
+    font-size: 0.82rem;
+    color: var(--sc-text-muted);
+    padding: 1rem 1.25rem 0.25rem;
+}
+
+div.dt-container .dt-paging {
+    padding: 0.6rem 1.1rem 1.1rem;
+}
+
+/* Prev/Next as plain circular arrow buttons (no text label) */
+div.dt-container .dt-paging .page-item:first-child .page-link,
+div.dt-container .dt-paging .page-item:last-child .page-link {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+}
+

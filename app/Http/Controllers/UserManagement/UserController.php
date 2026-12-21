@@ -19,16 +19,8 @@ class UserController extends Controller
     public function index(Request $request): View
     {
         $users = User::with(['role', 'perusahaan', 'lokasiKerja'])
-            ->when($request->search, function ($query, $search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('nama_karyawan', 'like', "%{$search}%")
-                        ->orWhere('nrk', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
-                });
-            })
             ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
 
         return view('user-management.users.index', compact('users'));
     }
