@@ -1,14 +1,19 @@
 @extends('layouts.app')
 
 @section('title', 'Edit Role')
+@section('inline_header', 'yes')
 
 @section('content')
-    <a href="{{ route('user-management.roles.index') }}" class="back-link">
-        <i class="bi bi-arrow-left"></i> Kembali
-    </a>
+    <x-page-header title="Edit Role">
+        <x-slot:actions>
+            <a href="{{ route('user-management.roles.index') }}" class="btn-back">
+                <i class="bi bi-arrow-left"></i> Kembali
+            </a>
+        </x-slot:actions>
+    </x-page-header>
 
     <div class="page-card">
-        <div class="form-page-header">
+        <div class="form-page-header no-divider">
             <div class="icon-box"><i class="bi bi-shield-check"></i></div>
             <div>
                 <h5>Edit Role</h5>
@@ -20,9 +25,9 @@
                 @csrf
                 @method('PUT')
                 @include('user-management.roles._form')
-                <div class="form-actions">
+                <div class="form-actions no-divider">
                     <button type="submit" class="btn-save"><i class="bi bi-check-lg"></i> Simpan</button>
-                    <a href="{{ route('user-management.roles.index') }}" class="btn-cancel"><i class="bi bi-x-lg"></i> Batal</a>
+                    <a href="{{ route('user-management.roles.index') }}" class="btn-cancel btn-cancel-solid"><i class="bi bi-x-lg"></i> Batal</a>
                 </div>
             </form>
         </div>

@@ -13,8 +13,8 @@
     </div>
     <div class="col-md-6">
         <label class="form-label">Perusahaan</label>
-        <select name="perusahaan_id" class="form-select @error('perusahaan_id') is-invalid @enderror" required>
-            <option value="">-- Pilih Perusahaan --</option>
+        <select name="perusahaan_id" class="form-select select2-form @error('perusahaan_id') is-invalid @enderror" data-placeholder="-- Pilih Perusahaan --" required>
+            <option value=""></option>
             @foreach ($perusahaans as $perusahaan)
                 <option value="{{ $perusahaan->id }}" {{ old('perusahaan_id', $lokasiKerja->perusahaan_id ?? '') == $perusahaan->id ? 'selected' : '' }}>
                     {{ $perusahaan->nama_perusahaan }}
@@ -70,7 +70,7 @@
 
 <div class="mb-3">
     <label class="form-label">Zona Waktu Lokasi</label>
-    <select name="zona_waktu" class="form-select @error('zona_waktu') is-invalid @enderror" required>
+    <select name="zona_waktu" class="form-select select2-form @error('zona_waktu') is-invalid @enderror" data-placeholder="-- Pilih Zona Waktu --" required>
         @foreach (\App\Models\LokasiKerja::opsiZonaWaktu() as $value => $label)
             <option value="{{ $value }}" {{ old('zona_waktu', $lokasiKerja->zona_waktu ?? 'Asia/Jakarta') == $value ? 'selected' : '' }}>
                 {{ $label }}
@@ -81,7 +81,19 @@
     <div class="form-text">Jam mulai/pulang kerja dan status absensi (terlambat/tepat waktu) akan dihitung memakai zona waktu ini, bukan jam server.</div>
 </div>
 
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
 <script>
+    (function () {
+        if (window.jQuery) {
+            jQuery('.select2-form').select2({
+                theme: 'default',
+                width: '100%',
+            });
+        }
+    })();
+
     (function () {
         function initLokasiMap() {
             if (typeof window.L === 'undefined' || document.getElementById('lokasiMap') === null) {

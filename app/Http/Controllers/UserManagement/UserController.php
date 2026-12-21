@@ -22,7 +22,10 @@ class UserController extends Controller
             ->latest()
             ->get();
 
-        return view('user-management.users.index', compact('users'));
+        $roles = Role::orderBy('name')->get();
+        $lokasiKerjas = LokasiKerja::orderBy('nama_lokasi')->get();
+
+        return view('user-management.users.index', compact('users', 'roles', 'lokasiKerjas'));
     }
 
     public function create(): View
