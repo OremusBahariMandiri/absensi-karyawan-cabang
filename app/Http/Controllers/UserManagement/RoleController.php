@@ -13,7 +13,7 @@ class RoleController extends Controller
 {
     public function index(): View
     {
-        $roles = Role::withCount('users', 'permissions')->latest()->paginate(10);
+        $roles = Role::withCount('users', 'permissions')->latest()->get();
 
         return view('user-management.roles.index', compact('roles'));
     }
