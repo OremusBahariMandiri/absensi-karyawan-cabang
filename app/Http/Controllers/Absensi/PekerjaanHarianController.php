@@ -26,7 +26,7 @@ class PekerjaanHarianController extends Controller
         $laporan = LaporanPekerjaan::where('user_id', $user->id)
             ->latest('tanggal')
             ->latest('id')
-            ->paginate(10);
+            ->get();
 
         return view('pekerjaan-harian.index', [
             'laporan' => $laporan,

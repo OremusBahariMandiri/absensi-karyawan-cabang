@@ -1,8 +1,15 @@
 @extends('layouts.app')
 
 @section('title', 'Absensi')
+@section('inline_header', 'yes')
+
+@push('styles')
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css">
+@endpush
 
 @section('content')
+    <x-page-header title="Absensi" />
+
     @if (session('error'))
         <div class="alert alert-danger d-flex align-items-center gap-2">
             <i class="bi bi-exclamation-triangle"></i> {{ session('error') }}
@@ -101,51 +108,57 @@
     @endif
 
     <div class="page-card">
-        <div class="page-card-header">
-            <h6><i class="bi bi-clock-history me-2" style="color: var(--brand-700);"></i>Riwayat Absensi (10 terakhir)</h6>
+        <div class="page-card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h6 class="mb-0"><i class="bi bi-clock-history me-2" style="color: var(--brand-700);"></i>Riwayat Absensi (10 terakhir)</h6>
+            <div class="d-flex align-items-center gap-3">
+                <input type="date" id="filterTanggalAbsensi" class="form-control" style="width: auto; min-width: 250px;">
+                <button type="button" id="btnResetFilterTanggal" class="btn-icon-action view" title="Reset filter tanggal">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
+            </div>
         </div>
-        <div class="table-responsive">
-            <table class="table table-modern mb-0">
+        <div class="table-modern-wrap d-none d-md-block">
+            <table id="riwayatAbsensiTable" class="table table-modern mb-0 w-100">
                 <thead>
                     <tr>
+                        <th>No.</th>
                         <th>Tanggal</th>
                         <th>Check-in</th>
                         <th>Check-out</th>
-                        <th>Jarak Check-in</th>
-                        <th>Jarak Check-out</th>
                         <th class="text-end">Detail</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($riwayat as $item)
-                        <tr>
+                        <tr data-tanggal-raw="{{ $item->tanggal->format('Y-m-d') }}"
+                            data-jarak-checkin="{{ $item->checkin_jarak_meter !== null ? $item->checkin_jarak_meter.' meter' : '-' }}"
+                            data-jarak-checkout="{{ $item->checkout_jarak_meter !== null ? $item->checkout_jarak_meter.' meter' : '-' }}">
+                            <td class="dt-control text-center"></td>
                             <td class="cell-title">{{ $item->tanggal->translatedFormat('d M Y') }}</td>
                             <td>
-                                @if ($item->checkin_at)
-                                    {{ $item->checkin_at->format('H:i') }}
-                                    @if ($item->checkin_status === 'terlambat')
-                                        <span class="badge-status is-nonaktif">Terlambat</span>
-                                    @else
-                                        <span class="badge-status is-aktif">Tepat Waktu</span>
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <span>{{ $item->checkin_at?->format('H:i') ?? '-' }}</span>
+                                    @if ($item->checkin_at)
+                                        @if ($item->checkin_status === 'terlambat')
+                                            <span class="badge-status is-nonaktif">Terlambat</span>
+                                        @else
+                                            <span class="badge-status is-aktif">Tepat Waktu</span>
+                                        @endif
                                     @endif
-                                @else
-                                    <span class="cell-subtitle">-</span>
-                                @endif
+                                </div>
                             </td>
                             <td>
-                                @if ($item->checkout_at)
-                                    {{ $item->checkout_at->format('H:i') }}
-                                    @if ($item->checkout_status === 'pulang_cepat')
-                                        <span class="badge-status is-nonaktif">Pulang Cepat</span>
-                                    @else
-                                        <span class="badge-status is-aktif">Tepat Waktu</span>
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <span>{{ $item->checkout_at?->format('H:i') ?? '-' }}</span>
+                                    @if ($item->checkout_at)
+                                        @if ($item->checkout_status === 'pulang_cepat')
+                                            <span class="badge-status is-nonaktif">Pulang Cepat</span>
+                                        @else
+                                            <span class="badge-status is-aktif">Tepat Waktu</span>
+                                        @endif
                                     @endif
-                                @else
-                                    <span class="cell-subtitle">-</span>
-                                @endif
+                                </div>
                             </td>
-                            <td>{{ $item->checkin_jarak_meter !== null ? $item->checkin_jarak_meter.' m' : '-' }}</td>
-                            <td>{{ $item->checkout_jarak_meter !== null ? $item->checkout_jarak_meter.' m' : '-' }}</td>
                             <td class="text-end">
                                 <button type="button"
                                     class="btn-icon-action edit btn-detail-absensi"
@@ -166,17 +179,76 @@
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="6">
-                                <div class="empty-state">
-                                    <div class="empty-icon"><i class="bi bi-calendar-x"></i></div>
-                                    <h6>Belum ada riwayat absensi</h6>
-                                </div>
-                            </td>
-                        </tr>
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        <div class="riwayat-card-list d-md-none" id="riwayatCardList">
+            @forelse ($riwayat as $index => $item)
+                <div class="riwayat-card" data-tanggal-raw="{{ $item->tanggal->format('Y-m-d') }}">
+                    <div class="riwayat-card-header">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="riwayat-card-number">{{ $index + 1 }}</span>
+                            <span class="riwayat-card-date">
+                                <i class="bi bi-calendar3"></i> {{ $item->tanggal->translatedFormat('d M Y') }}
+                            </span>
+                        </div>
+                        <button type="button"
+                            class="btn-icon-action edit btn-detail-absensi"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modalDetailAbsensi"
+                            title="Lihat Detail"
+                            data-tanggal="{{ $item->tanggal->translatedFormat('d F Y') }}"
+                            data-checkin-jam="{{ $item->checkin_at?->format('H:i') ?? '-' }}"
+                            data-checkin-status="{{ $item->checkin_status === 'terlambat' ? 'Terlambat' : ($item->checkin_at ? 'Tepat Waktu' : '-') }}"
+                            data-checkin-jarak="{{ $item->checkin_jarak_meter !== null ? $item->checkin_jarak_meter.' meter' : '-' }}"
+                            data-checkin-foto="{{ $item->checkin_foto ? asset('storage/'.$item->checkin_foto) : '' }}"
+                            data-checkout-jam="{{ $item->checkout_at?->format('H:i') ?? '-' }}"
+                            data-checkout-status="{{ $item->checkout_status === 'pulang_cepat' ? 'Pulang Cepat' : ($item->checkout_at ? 'Tepat Waktu' : '-') }}"
+                            data-checkout-jarak="{{ $item->checkout_jarak_meter !== null ? $item->checkout_jarak_meter.' meter' : '-' }}"
+                            data-checkout-foto="{{ $item->checkout_foto ? asset('storage/'.$item->checkout_foto) : '' }}">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+
+                    <div class="riwayat-card-row">
+                        <div class="riwayat-card-col">
+                            <div class="riwayat-card-label">Check-in</div>
+                            <div class="riwayat-card-value">{{ $item->checkin_at?->format('H:i') ?? '-' }}</div>
+                            @if ($item->checkin_at)
+                                @if ($item->checkin_status === 'terlambat')
+                                    <span class="badge-status is-nonaktif">Terlambat</span>
+                                @else
+                                    <span class="badge-status is-aktif">Tepat Waktu</span>
+                                @endif
+                            @endif
+                            <div class="riwayat-card-subtitle">
+                                <i class="bi bi-geo-alt"></i> {{ $item->checkin_jarak_meter !== null ? $item->checkin_jarak_meter.' meter' : '-' }}
+                            </div>
+                        </div>
+                        <div class="riwayat-card-col">
+                            <div class="riwayat-card-label">Check-out</div>
+                            <div class="riwayat-card-value">{{ $item->checkout_at?->format('H:i') ?? '-' }}</div>
+                            @if ($item->checkout_at)
+                                @if ($item->checkout_status === 'pulang_cepat')
+                                    <span class="badge-status is-nonaktif">Pulang Cepat</span>
+                                @else
+                                    <span class="badge-status is-aktif">Tepat Waktu</span>
+                                @endif
+                            @endif
+                            <div class="riwayat-card-subtitle">
+                                <i class="bi bi-geo-alt"></i> {{ $item->checkout_jarak_meter !== null ? $item->checkout_jarak_meter.' meter' : '-' }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="empty-state py-4">
+                    <div class="empty-icon"><i class="bi bi-calendar-x"></i></div>
+                    <h6>Belum ada riwayat absensi</h6>
+                </div>
+            @endforelse
         </div>
     </div>
 
@@ -237,6 +309,110 @@
     </div>
 
     <style>
+        .child-row-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            padding: 0.85rem 1rem 0.85rem 2.75rem;
+            background: var(--brand-100);
+            border-radius: 10px;
+            margin: 0.35rem 0.75rem 0.6rem;
+        }
+
+        .child-row-panel .child-row-item .label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--sc-text-muted);
+            margin-bottom: 0.2rem;
+        }
+
+        .child-row-panel .child-row-item .value {
+            font-weight: 600;
+            color: var(--sc-text);
+        }
+
+        .riwayat-card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            padding: 1rem;
+        }
+
+        .riwayat-card {
+            border: 1px solid var(--brand-200);
+            background: var(--sc-bg-hover);
+            border-radius: 14px;
+            padding: 0.9rem 1rem;
+        }
+
+        .riwayat-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px solid var(--brand-200);
+        }
+
+        .riwayat-card-number {
+            flex-shrink: 0;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            background: var(--brand-700);
+            color: #fff;
+        }
+
+        .riwayat-card-date {
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--brand-700);
+        }
+
+        .riwayat-card-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .riwayat-card-col {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .riwayat-card-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--sc-text-muted);
+        }
+
+        .riwayat-card-value {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .riwayat-card-subtitle {
+            font-size: 0.78rem;
+            color: var(--sc-text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
         .detail-absensi-section {
             display: flex;
             flex-direction: column;
@@ -358,6 +534,111 @@
                     placeholder.classList.remove('d-none');
                 }
             }
+        });
+    </script>
+@endpush
+
+@push('scripts')
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        function childRowContentAbsensi(tr) {
+            var data = $(tr).data();
+            return (
+                '<div class="child-row-panel">' +
+                    '<div class="child-row-item">' +
+                        '<div class="label">Jarak Check-in</div>' +
+                        '<div class="value"><i class="bi bi-geo-alt"></i> ' + data.jarakCheckin + '</div>' +
+                    '</div>' +
+                    '<div class="child-row-item">' +
+                        '<div class="label">Jarak Check-out</div>' +
+                        '<div class="value"><i class="bi bi-geo-alt"></i> ' + data.jarakCheckout + '</div>' +
+                    '</div>' +
+                '</div>'
+            );
+        }
+
+        $(function () {
+            var filterTanggal = '';
+
+            $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+                if (settings.nTable.id !== 'riwayatAbsensiTable' || !filterTanggal) {
+                    return true;
+                }
+                var tr = settings.aoData[dataIndex].nTr;
+                return $(tr).data('tanggalRaw') === filterTanggal;
+            });
+
+            var table = $('#riwayatAbsensiTable').DataTable({
+                ordering: false,
+                pagingType: 'simple_numbers',
+                layout: {
+                    topStart: null,
+                    topEnd: null,
+                    bottomStart: 'info',
+                    bottomEnd: 'paging',
+                },
+                columnDefs: [
+                    {
+                        targets: 0,
+                        searchable: false,
+                        className: 'dt-control text-center',
+                        render: function (data, type, row, meta) {
+                            return '<span class="dt-expand-cell">'
+                                + '<i class="bi bi-caret-right-fill"></i>'
+                                + '<span class="dt-row-num">' + (meta.row + 1) + '</span>'
+                                + '</span>';
+                        },
+                    },
+                    { targets: -1, searchable: false },
+                ],
+                language: {
+                    search: '',
+                    emptyTable: 'Belum ada riwayat absensi',
+                    zeroRecords: 'Tidak ada data yang cocok dengan filter tanggal',
+                    info: 'Menampilkan _START_-_END_ dari _TOTAL_ data',
+                    infoEmpty: 'Menampilkan 0 data',
+                    infoFiltered: '(disaring dari _MAX_ total data)',
+                    paginate: {
+                        previous: '<i class="bi bi-chevron-left"></i>',
+                        next: '<i class="bi bi-chevron-right"></i>',
+                    },
+                },
+            });
+
+            $('#riwayatAbsensiTable tbody').on('click', 'td.dt-control', function () {
+                var tr = $(this).closest('tr');
+                var row = table.row(tr);
+
+                if (row.child.isShown()) {
+                    row.child.hide();
+                    tr.removeClass('shown');
+                } else {
+                    row.child(childRowContentAbsensi(tr.get(0))).show();
+                    tr.addClass('shown');
+                }
+            });
+
+            function filterKartuMobile() {
+                $('#riwayatCardList > .riwayat-card').each(function () {
+                    var cocok = !filterTanggal || $(this).data('tanggalRaw') === filterTanggal;
+                    $(this).toggleClass('d-none', !cocok);
+                });
+            }
+
+            $('#filterTanggalAbsensi').on('change', function () {
+                filterTanggal = this.value;
+                table.draw();
+                filterKartuMobile();
+            });
+
+            $('#btnResetFilterTanggal').on('click', function () {
+                filterTanggal = '';
+                $('#filterTanggalAbsensi').val('');
+                table.draw();
+                filterKartuMobile();
+            });
         });
     </script>
 @endpush
