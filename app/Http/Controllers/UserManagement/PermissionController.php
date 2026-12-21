@@ -12,7 +12,7 @@ class PermissionController extends Controller
 {
     public function index(): View
     {
-        $permissions = Permission::withCount('roles')->latest()->paginate(10);
+        $permissions = Permission::withCount('roles')->latest()->get();
 
         return view('user-management.permissions.index', compact('permissions'));
     }
