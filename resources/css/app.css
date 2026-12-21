@@ -1259,12 +1259,33 @@ body {
     color: var(--brand-900);
 }
 
+.btn-cancel.btn-cancel-solid {
+    border: none;
+    color: #fff;
+    background: var(--accent-coral);
+    box-shadow: 0 8px 18px rgba(240, 103, 90, 0.3);
+    text-decoration: none;
+}
+
+.btn-cancel.btn-cancel-solid:hover {
+    color: #fff;
+    text-decoration: none;
+    background: var(--accent-coral);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 22px rgba(240, 103, 90, 0.4);
+}
+
 .form-actions {
     display: flex;
     gap: 0.6rem;
     padding-top: 0.5rem;
     border-top: 1px solid var(--brand-100);
     margin-top: 1.5rem;
+}
+
+.form-actions.no-divider {
+    border-top: none;
+    padding-top: 0;
 }
 
 .back-link {
@@ -1992,12 +2013,24 @@ body.cmdk-open {
 
 /* ===== Reusable in-page header (breadcrumb + title), opt-in via @section('inline_header') ===== */
 .page-header-inline {
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.75rem;
 }
 
 .page-header-inline .page-header-breadcrumb {
     margin-top: 0;
     margin-bottom: 0.4rem;
+}
+
+.page-header-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.page-header-title-row .page-title {
+    margin-bottom: 0;
 }
 
 .page-title {
@@ -2033,7 +2066,9 @@ table.dataTable > tbody > tr > td.dt-control:after {
     display: inline-block;
     font-size: 0.85rem;
     color: var(--sc-text-muted);
-    transition: transform 0.25s ease, color 0.2s ease;
+    transition:
+        transform 0.25s ease,
+        color 0.2s ease;
     transform: rotate(0deg);
 }
 
@@ -2160,4 +2195,3 @@ div.dt-container .dt-paging .page-item:last-child .page-link {
     justify-content: center;
     font-size: 0.85rem;
 }
-
