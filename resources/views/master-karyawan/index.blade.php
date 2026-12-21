@@ -1,13 +1,20 @@
 @extends('layouts.app')
 
 @section('title', 'Master Karyawan')
+@section('inline_header', 'yes')
+
+@push('styles')
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css">
+@endpush
 
 @section('content')
+    <x-page-header title="Master Karyawan" />
+
     <div class="data-toolbar">
-        <form method="GET" class="search-box">
+        <div class="search-box">
             <i class="bi bi-search"></i>
-            <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="Cari nama atau NRK...">
-        </form>
+            <input type="text" id="dtSearchInput" class="form-control" placeholder="Cari nama atau NRK...">
+        </div>
     </div>
 
     <div class="alert alert-light border d-flex align-items-start gap-2 mb-3" style="background: var(--brand-100); border-color: var(--brand-200) !important;">
@@ -20,67 +27,157 @@
     </div>
 
     <div class="table-modern-wrap">
-        <div class="table-responsive">
-            <table class="table table-modern mb-0">
-                <thead>
-                    <tr>
-                        <th>Karyawan</th>
-                        <th>Perusahaan</th>
-                        <th>Lokasi Kerja</th>
-                        <th>Jam Kerja</th>
-                        <th>Fleksibel</th>
-                        <th class="text-end">Aksi</th>
+        <table id="karyawanTable" class="table table-modern mb-0 w-100">
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Karyawan</th>
+                    <th>Fleksibel</th>
+                    <th class="text-end">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($karyawan as $item)
+                    <tr data-perusahaan="{{ $item->perusahaan->nama_perusahaan ?? '-' }}"
+                        data-lokasi="{{ $item->lokasiKerja->nama_lokasi ?? '-' }}"
+                        data-jamkerja="{{ $item->jamKerja->nama_jam_kerja ?? '-' }}">
+                        <td class="dt-control text-center"></td>
+                        <td>
+                            <div class="cell-main">
+                                <div class="cell-avatar">{{ strtoupper(substr($item->nama_karyawan, 0, 1)) }}</div>
+                                <div>
+                                    <div class="cell-title">{{ $item->nama_karyawan }}</div>
+                                    <div class="cell-subtitle">NRK {{ $item->nrk }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            @if ($item->lokasi_kerja_fleksibel)
+                                <span class="badge-status is-aktif">Ya</span>
+                            @else
+                                <span class="badge-status is-nonaktif">Tidak</span>
+                            @endif
+                        </td>
+                        <td class="text-end">
+                            <div class="action-group">
+                                <a href="{{ route('master-karyawan.edit', $item) }}" class="btn-icon-action edit" title="Atur Lokasi &amp; Jam Kerja">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </div>
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    @forelse ($karyawan as $item)
-                        <tr>
-                            <td>
-                                <div class="cell-main">
-                                    <div class="cell-avatar">{{ strtoupper(substr($item->nama_karyawan, 0, 1)) }}</div>
-                                    <div>
-                                        <div class="cell-title">{{ $item->nama_karyawan }}</div>
-                                        <div class="cell-subtitle">NRK {{ $item->nrk }}</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>{{ $item->perusahaan->nama_perusahaan ?? '-' }}</td>
-                            <td>{{ $item->lokasiKerja->nama_lokasi ?? '-' }}</td>
-                            <td>{{ $item->jamKerja->nama_jam_kerja ?? '-' }}</td>
-                            <td>
-                                @if ($item->lokasi_kerja_fleksibel)
-                                    <span class="badge-status is-aktif">Ya</span>
-                                @else
-                                    <span class="badge-status is-nonaktif">Tidak</span>
-                                @endif
-                            </td>
-                            <td class="text-end">
-                                <div class="action-group">
-                                    <a href="{{ route('master-karyawan.edit', $item) }}" class="btn-icon-action edit" title="Atur Lokasi &amp; Jam Kerja">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6">
-                                <div class="empty-state">
-                                    <div class="empty-icon"><i class="bi bi-person-workspace"></i></div>
-                                    <h6>Belum ada data karyawan</h6>
-                                    <p>Pastikan ada pengguna dengan role "Karyawan" dan status aktif di User Management.</p>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        @if ($karyawan->hasPages())
-            <div class="table-footer">
-                <span class="result-info">Menampilkan {{ $karyawan->firstItem() }}-{{ $karyawan->lastItem() }} dari {{ $karyawan->total() }} data</span>
-                {{ $karyawan->links() }}
-            </div>
-        @endif
+                @empty
+                @endforelse
+            </tbody>
+        </table>
     </div>
+
+    <style>
+        .child-row-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            padding: 0.85rem 1rem 0.85rem 2.75rem;
+            background: var(--brand-100);
+            border-radius: 10px;
+            margin: 0.35rem 0.75rem 0.6rem;
+        }
+
+        .child-row-panel .child-row-item .label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--sc-text-muted);
+            margin-bottom: 0.2rem;
+        }
+
+        .child-row-panel .child-row-item .value {
+            font-weight: 600;
+            color: var(--sc-text);
+        }
+    </style>
 @endsection
+
+@push('scripts')
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        function childRowContent(tr) {
+            var data = $(tr).data();
+            return (
+                '<div class="child-row-panel">' +
+                    '<div class="child-row-item">' +
+                        '<div class="label">Perusahaan</div>' +
+                        '<div class="value">' + data.perusahaan + '</div>' +
+                    '</div>' +
+                    '<div class="child-row-item">' +
+                        '<div class="label">Lokasi Kerja</div>' +
+                        '<div class="value">' + data.lokasi + '</div>' +
+                    '</div>' +
+                    '<div class="child-row-item">' +
+                        '<div class="label">Jam Kerja</div>' +
+                        '<div class="value">' + data.jamkerja + '</div>' +
+                    '</div>' +
+                '</div>'
+            );
+        }
+
+        $(function () {
+            var table = $('#karyawanTable').DataTable({
+                ordering: false,
+                pagingType: 'simple_numbers',
+                layout: {
+                    topStart: null,
+                    topEnd: null,
+                    bottomStart: 'info',
+                    bottomEnd: 'paging',
+                },
+                columnDefs: [
+                    {
+                        targets: 0,
+                        searchable: false,
+                        className: 'dt-control text-center',
+                        render: function (data, type, row, meta) {
+                            return '<span class="dt-expand-cell">'
+                                + '<i class="bi bi-caret-right-fill"></i>'
+                                + '<span class="dt-row-num">' + (meta.row + 1) + '</span>'
+                                + '</span>';
+                        },
+                    },
+                    { targets: -1, searchable: false },
+                ],
+                language: {
+                    search: '',
+                    emptyTable: 'Belum ada data karyawan',
+                    zeroRecords: 'Tidak ada data yang cocok',
+                    info: 'Menampilkan _START_-_END_ dari _TOTAL_ data',
+                    infoEmpty: 'Menampilkan 0 data',
+                    infoFiltered: '(disaring dari _MAX_ total data)',
+                    paginate: {
+                        previous: '<i class="bi bi-chevron-left"></i>',
+                        next: '<i class="bi bi-chevron-right"></i>',
+                    },
+                },
+            });
+
+            $('#dtSearchInput').on('keyup', function () {
+                table.search(this.value).draw();
+            });
+
+            $('#karyawanTable tbody').on('click', 'td.dt-control', function () {
+                var tr = $(this).closest('tr');
+                var row = table.row(tr);
+
+                if (row.child.isShown()) {
+                    row.child.hide();
+                    tr.removeClass('shown');
+                } else {
+                    row.child(childRowContent(tr.get(0))).show();
+                    tr.addClass('shown');
+                }
+            });
+        });
+    </script>
+@endpush

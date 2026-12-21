@@ -25,15 +25,8 @@ class KaryawanController extends Controller
                 $query->where('name', 'Karyawan');
             })
             ->where('status', 'aktif')
-            ->when($request->search, function ($query, $search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('nama_karyawan', 'like', "%{$search}%")
-                        ->orWhere('nrk', 'like', "%{$search}%");
-                });
-            })
             ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
 
         return view('master-karyawan.index', compact('karyawan'));
     }
