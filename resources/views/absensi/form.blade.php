@@ -8,7 +8,7 @@
         $actionLabel = $mode === 'checkin' ? 'Check-in' : 'Check-out';
     @endphp
 
-    <a href="{{ route('absensi.index') }}" class="back-link">
+    <a href="{{ route('absensi.index') }}" class="btn-back">
         <i class="bi bi-arrow-left"></i> Kembali
     </a>
 
@@ -19,7 +19,7 @@
     @endif
 
     <div class="page-card p-4">
-        <div class="form-page-header px-0 pt-0">
+        <div class="form-page-header no-divider px-0 pt-0">
             <div class="icon-box"><i class="bi bi-camera"></i></div>
             <div>
                 <h5>{{ $actionLabel }} Sekarang</h5>
@@ -66,12 +66,49 @@
                     <p class="map-hint mt-2 mb-0">
                         Tombol aktif setelah foto diambil dan lokasi GPS berhasil didapat.
                     </p>
+
+                    <div class="live-clock-card">
+                        <div class="icon-box icon-teal"><i class="bi bi-calendar2-week"></i></div>
+                        <div>
+                            <div class="live-clock-date">{{ now($zonaWaktu ?? config('app.timezone'))->translatedFormat('l, d F Y') }}</div>
+                            <div id="liveClockForm" class="live-clock-time"
+                                data-jam="{{ now($zonaWaktu ?? config('app.timezone'))->format('H') }}"
+                                data-menit="{{ now($zonaWaktu ?? config('app.timezone'))->format('i') }}"
+                                data-detik="{{ now($zonaWaktu ?? config('app.timezone'))->format('s') }}">--:--:--</div>
+                        </div>
+                    </div>
                 </form>
             </div>
         </div>
     </div>
 
     <script>
+        function startLiveClock(elementId) {
+            var el = document.getElementById(elementId);
+            if (!el) return;
+
+            var h = parseInt(el.dataset.jam, 10) || 0;
+            var m = parseInt(el.dataset.menit, 10) || 0;
+            var s = parseInt(el.dataset.detik, 10) || 0;
+
+            function render() {
+                var pad = function (n) { return String(n).padStart(2, '0'); };
+                el.textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+            }
+
+            render();
+
+            setInterval(function () {
+                s++;
+                if (s >= 60) { s = 0; m++; }
+                if (m >= 60) { m = 0; h++; }
+                if (h >= 24) { h = 0; }
+                render();
+            }, 1000);
+        }
+
+        startLiveClock('liveClockForm');
+
         (function () {
             const video = document.getElementById('cameraVideo');
             const canvas = document.getElementById('cameraCanvas');
