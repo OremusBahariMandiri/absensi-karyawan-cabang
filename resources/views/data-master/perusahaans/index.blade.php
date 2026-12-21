@@ -9,7 +9,7 @@
             <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="Cari nama perusahaan...">
         </form>
         <a href="{{ route('data-master.perusahaans.create') }}" class="btn-add">
-            <i class="bi bi-plus-lg"></i> Tambah Perusahaan
+            <i class="bi bi-plus-lg"></i> Tambah
         </a>
     </div>
 

@@ -6,7 +6,7 @@
     <div class="data-toolbar">
         <div class="search-box"></div>
         <a href="{{ route('user-management.permissions.create') }}" class="btn-add">
-            <i class="bi bi-plus-lg"></i> Tambah Permission
+            <i class="bi bi-plus-lg"></i> Tambah
         </a>
     </div>
 
