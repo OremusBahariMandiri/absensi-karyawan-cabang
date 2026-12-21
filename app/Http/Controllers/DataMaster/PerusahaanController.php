@@ -13,12 +13,8 @@ class PerusahaanController extends Controller
     public function index(Request $request): View
     {
         $perusahaans = Perusahaan::withCount('lokasiKerja')
-            ->when($request->search, function ($query, $search) {
-                $query->where('nama_perusahaan', 'like', "%{$search}%");
-            })
             ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
 
         return view('data-master.perusahaans.index', compact('perusahaans'));
     }
