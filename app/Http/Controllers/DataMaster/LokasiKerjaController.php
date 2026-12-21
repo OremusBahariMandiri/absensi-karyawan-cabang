@@ -14,12 +14,8 @@ class LokasiKerjaController extends Controller
     public function index(Request $request): View
     {
         $lokasiKerja = LokasiKerja::with('perusahaan')
-            ->when($request->search, function ($query, $search) {
-                $query->where('nama_lokasi', 'like', "%{$search}%");
-            })
             ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
 
         return view('data-master.lokasi-kerja.index', compact('lokasiKerja'));
     }
