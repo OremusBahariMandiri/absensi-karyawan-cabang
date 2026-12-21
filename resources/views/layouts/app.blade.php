@@ -17,6 +17,7 @@
         })();
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('styles')
 </head>
 <body>
     <div class="app-shell" id="appShell">
@@ -122,6 +123,8 @@
                         </button>
                         <span class="topbar-divider" aria-hidden="true"></span>
 
+                        @hasSection('inline_header')
+                        @else
                         <div class="topbar-page-info">
                             <h1 class="topbar-page-title">@yield('title', 'Dashboard')</h1>
                             <nav class="topbar-breadcrumb" aria-label="breadcrumb">
@@ -130,6 +133,7 @@
                                 <span class="topbar-breadcrumb-current">@yield('title', 'Dashboard')</span>
                             </nav>
                         </div>
+                        @endif
                     </div>
 
                     <button type="button" class="topbar-search" id="cmdkTrigger">
@@ -586,5 +590,6 @@
             }
         })();
     </script>
+    @stack('scripts')
 </body>
 </html>

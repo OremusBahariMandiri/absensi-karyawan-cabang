@@ -6,7 +6,7 @@
     <div class="data-toolbar">
         <div class="search-box"></div>
         <a href="{{ route('user-management.roles.create') }}" class="btn-add">
-            <i class="bi bi-plus-lg"></i> Tambah Role
+            <i class="bi bi-plus-lg"></i> Tambah
         </a>
     </div>
 

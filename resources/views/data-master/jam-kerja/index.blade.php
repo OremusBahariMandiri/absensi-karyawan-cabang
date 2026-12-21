@@ -9,7 +9,7 @@
             <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="Cari nama jam kerja...">
         </form>
         <a href="{{ route('data-master.jam-kerja.create') }}" class="btn-add">
-            <i class="bi bi-plus-lg"></i> Tambah Jam Kerja
+            <i class="bi bi-plus-lg"></i> Tambah
         </a>
     </div>
 
