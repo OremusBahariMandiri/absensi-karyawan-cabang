@@ -67,14 +67,49 @@
                         Tombol aktif setelah foto diambil dan lokasi GPS berhasil didapat.
                     </p>
 
-                    <div class="live-clock-card">
-                        <div class="icon-box icon-teal"><i class="bi bi-calendar2-week"></i></div>
-                        <div>
-                            <div class="live-clock-date">{{ now($zonaWaktu ?? config('app.timezone'))->translatedFormat('l, d F Y') }}</div>
-                            <div id="liveClockForm" class="live-clock-time"
+                    <div class="info-kehadiran-card"
+                        id="infoKehadiranCard"
+                        data-mode="{{ $mode }}"
+                        data-waktu-mulai="{{ $user->jamKerja?->waktu_mulai?->format('H:i:s') }}"
+                        data-waktu-pulang="{{ $user->jamKerja?->waktu_pulang?->format('H:i:s') }}">
+                        <div class="info-kehadiran-title">Informasi Kehadiran &amp; Waktu</div>
+
+                        <div class="info-kehadiran-sub">Waktu &amp; Tanggal Saat Ini</div>
+                        <div class="info-kehadiran-clock">
+                            <i class="bi bi-clock-fill"></i>
+                            <span id="liveClockForm"
                                 data-jam="{{ now($zonaWaktu ?? config('app.timezone'))->format('H') }}"
                                 data-menit="{{ now($zonaWaktu ?? config('app.timezone'))->format('i') }}"
-                                data-detik="{{ now($zonaWaktu ?? config('app.timezone'))->format('s') }}">--:--:--</div>
+                                data-detik="{{ now($zonaWaktu ?? config('app.timezone'))->format('s') }}">--:--:--</span>
+                        </div>
+                        <div class="info-kehadiran-date">
+                            <i class="bi bi-calendar3"></i>
+                            {{ now($zonaWaktu ?? config('app.timezone'))->translatedFormat('l, d F Y') }}
+                        </div>
+
+                        <div class="info-kehadiran-grid">
+                            <div class="info-kehadiran-box">
+                                <div class="info-kehadiran-label">Shift Kerja</div>
+                                <div class="info-kehadiran-value">
+                                    @if ($user->jamKerja)
+                                        {{ $user->jamKerja->waktu_mulai->format('H:i') }} - {{ $user->jamKerja->waktu_pulang->format('H:i') }}
+                                    @else
+                                        -
+                                    @endif
+                                </div>
+                            </div>
+                            <div class="info-kehadiran-box">
+                                <div class="info-kehadiran-label">Status</div>
+                                <div class="info-kehadiran-value">
+                                    <span id="statusKehadiranBadge" class="badge-status is-aktif">Menghitung...</span>
+                                </div>
+                            </div>
+                            <div class="info-kehadiran-box">
+                                <div class="info-kehadiran-label">Lokasi</div>
+                                <div class="info-kehadiran-value" id="lokasiLiveText">
+                                    <i class="bi bi-geo-alt"></i> Mencari lokasi...
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </form>
@@ -83,17 +118,25 @@
     </div>
 
     <script>
-        function startLiveClock(elementId) {
+        function startLiveClock(elementId, styled) {
             var el = document.getElementById(elementId);
             if (!el) return;
 
             var h = parseInt(el.dataset.jam, 10) || 0;
             var m = parseInt(el.dataset.menit, 10) || 0;
             var s = parseInt(el.dataset.detik, 10) || 0;
+            var pad = function (n) { return String(n).padStart(2, '0'); };
 
             function render() {
-                var pad = function (n) { return String(n).padStart(2, '0'); };
-                el.textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+                if (styled) {
+                    el.innerHTML = '<span class="ik-jam">' + pad(h) + '</span>' +
+                        '<span class="ik-colon">:</span>' +
+                        '<span class="ik-menit">' + pad(m) + '</span>' +
+                        '<span class="ik-colon">:</span>' +
+                        '<span class="ik-detik">' + pad(s) + '</span>';
+                } else {
+                    el.textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+                }
             }
 
             render();
@@ -104,10 +147,88 @@
                 if (m >= 60) { m = 0; h++; }
                 if (h >= 24) { h = 0; }
                 render();
+                if (window.updateStatusKehadiran) {
+                    window.updateStatusKehadiran(h, m, s);
+                }
             }, 1000);
         }
 
-        startLiveClock('liveClockForm');
+        startLiveClock('liveClockForm', true);
+
+        (function () {
+            var card = document.getElementById('infoKehadiranCard');
+            var badge = document.getElementById('statusKehadiranBadge');
+            if (!card || !badge) return;
+
+            var mode = card.dataset.mode;
+            var waktuMulai = card.dataset.waktuMulai;
+            var waktuPulang = card.dataset.waktuPulang;
+
+            function toSeconds(hms) {
+                if (!hms) return null;
+                var parts = hms.split(':').map(Number);
+                return parts[0] * 3600 + parts[1] * 60 + (parts[2] || 0);
+            }
+
+            var batasMulai = toSeconds(waktuMulai);
+            var batasPulang = toSeconds(waktuPulang);
+
+            window.updateStatusKehadiran = function (h, m, s) {
+                var sekarang = h * 3600 + m * 60 + s;
+
+                if (mode === 'checkin') {
+                    if (batasMulai === null) {
+                        badge.textContent = '-';
+                        return;
+                    }
+                    if (sekarang > batasMulai) {
+                        badge.textContent = 'Terlambat';
+                        badge.className = 'badge-status is-nonaktif';
+                    } else {
+                        badge.textContent = 'Tepat Waktu';
+                        badge.className = 'badge-status is-aktif';
+                    }
+                } else {
+                    if (batasPulang === null) {
+                        badge.textContent = '-';
+                        return;
+                    }
+                    if (sekarang < batasPulang) {
+                        badge.textContent = 'Pulang Cepat';
+                        badge.className = 'badge-status is-nonaktif';
+                    } else {
+                        badge.textContent = 'Tepat Waktu';
+                        badge.className = 'badge-status is-aktif';
+                    }
+                }
+            };
+        })();
+
+        (function () {
+            var lokasiEl = document.getElementById('lokasiLiveText');
+            if (!lokasiEl) return;
+
+            window.updateLokasiLive = function (lat, lng) {
+                var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + lat + '&lon=' + lng + '&zoom=18&addressdetails=1';
+
+                fetch(url, { headers: { 'Accept': 'application/json' } })
+                    .then(function (res) {
+                        if (!res.ok) throw new Error('Gagal mengambil lokasi');
+                        return res.json();
+                    })
+                    .then(function (data) {
+                        var alamat = data && data.address ? data.address : {};
+                        var nama = alamat.road || alamat.neighbourhood || alamat.suburb || alamat.village || '';
+                        var kota = alamat.city || alamat.town || alamat.county || alamat.state || '';
+                        var teks = [nama, kota].filter(Boolean).join(', ');
+
+                        lokasiEl.innerHTML = '<i class="bi bi-geo-alt-fill"></i> ' + (teks || (data.display_name || 'Lokasi tidak diketahui'));
+                    })
+                    .catch(function () {
+                        lokasiEl.innerHTML = '<i class="bi bi-geo-alt"></i> Gagal mendeteksi nama lokasi';
+                    });
+            };
+        })();
 
         (function () {
             const video = document.getElementById('cameraVideo');
@@ -222,6 +343,9 @@
                     gpsSudahDidapat = true;
                     gpsStatus.innerHTML = '<i class="bi bi-check-circle"></i> Lokasi berhasil didapat';
                     updateSubmitState();
+                    if (window.updateLokasiLive) {
+                        window.updateLokasiLive(position.coords.latitude, position.coords.longitude);
+                    }
                 }, function (err) {
                     let pesan = 'Gagal mendapatkan lokasi (' + err.message + ')';
                     if (err.code === err.PERMISSION_DENIED) {
@@ -230,6 +354,10 @@
                         pesan = 'Waktu mendapatkan lokasi habis. Pastikan GPS aktif lalu coba klik tombol muat ulang.';
                     }
                     gpsStatus.innerHTML = '<i class="bi bi-x-circle"></i> ' + pesan;
+                    var lokasiEl = document.getElementById('lokasiLiveText');
+                    if (lokasiEl) {
+                        lokasiEl.innerHTML = '<i class="bi bi-geo-alt"></i> Lokasi GPS belum didapat';
+                    }
                 }, {
                     enableHighAccuracy: true,
                     timeout: 15000,
