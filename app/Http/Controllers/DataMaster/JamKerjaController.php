@@ -12,12 +12,7 @@ class JamKerjaController extends Controller
 {
     public function index(Request $request): View
     {
-        $jamKerja = JamKerja::when($request->search, function ($query, $search) {
-                $query->where('nama_jam_kerja', 'like', "%{$search}%");
-            })
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+        $jamKerja = JamKerja::latest()->get();
 
         return view('data-master.jam-kerja.index', compact('jamKerja'));
     }

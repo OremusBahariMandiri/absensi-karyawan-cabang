@@ -59,6 +59,7 @@ class AbsensiController extends Controller
         return view('absensi.form', [
             'mode' => 'checkin',
             'user' => $user,
+            'zonaWaktu' => $zonaWaktu,
         ]);
     }
 
@@ -83,6 +84,7 @@ class AbsensiController extends Controller
         return view('absensi.form', [
             'mode' => 'checkout',
             'user' => $user,
+            'zonaWaktu' => $zonaWaktu,
         ]);
     }
 
