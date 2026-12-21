@@ -6,5 +6,5 @@
         <span class="topbar-breadcrumb-sep">/</span>
         <span class="topbar-breadcrumb-current">{{ $title }}</span>
     </nav>
-    <h1 class="page-title">{{ $title }}</h1>
+    <h1 class="page-title fs-2">{{ $title }}</h1>
 </div>
