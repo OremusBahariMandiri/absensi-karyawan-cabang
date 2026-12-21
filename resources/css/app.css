@@ -5,6 +5,7 @@
 :root {
     --brand-900: #49225b;
     --brand-700: #6e3482;
+    --brand-700-rgb: 110, 52, 130;
     --brand-500: #a56abd;
     --brand-200: #e7dbef;
     --brand-100: #f5ebfa;
@@ -50,6 +51,7 @@
     /* Dipakai sebagai warna aksen/interaktif saja (bukan permukaan/surface) */
     --brand-900: #fafafa;
     --brand-700: #a878c6;
+    --brand-700-rgb: 168, 120, 198;
     --brand-500: #b9a2c8;
     /* Border & soft-surface memakai skala zinc shadcn, bukan ungu */
     --brand-200: #27272a;
@@ -2039,6 +2041,215 @@ body.cmdk-open {
     letter-spacing: -0.01em;
     color: var(--sc-text);
     margin: 0;
+}
+
+/* ===== Generic mobile card layout (reusable list pages) ===== */
+.generic-card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: var(--surface-card);
+    border-radius: 18px;
+    border: 1px solid var(--brand-200);
+}
+
+.generic-card {
+    border: 1px solid var(--brand-200);
+    background: var(--sc-bg-hover);
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+}
+
+.generic-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.generic-card-number {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.8rem;
+    background: var(--brand-700);
+    color: #fff;
+}
+
+.generic-card-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding-top: 0.65rem;
+    margin-top: 0.1rem;
+    border-top: 1px solid var(--brand-200);
+}
+
+.generic-card-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.generic-card-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--sc-text-muted);
+}
+
+.generic-card-value {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--sc-text);
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.generic-card-desc {
+    font-size: 0.85rem;
+    color: var(--sc-text-muted);
+    padding-top: 0.65rem;
+    margin-top: 0.65rem;
+    border-top: 1px solid var(--brand-200);
+    white-space: pre-line;
+}
+
+.generic-card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+/* ===== Select2 — theme alignment (global, used by filters & forms) =====
+   Specificity is boosted with a `body` ancestor on every rule because the
+   Select2 CDN stylesheet is injected via @stack('styles'), which renders
+   AFTER app.css in <head> — with equal specificity the later stylesheet
+   wins, silently reverting these overrides back to Select2 defaults. */
+body .select2-container--default .select2-selection--single {
+    height: 42px;
+    border: 1px solid var(--brand-200);
+    background: var(--sc-bg);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body .select2-container--default.select2-container--focus .select2-selection--single,
+body .select2-container--default.select2-container--open .select2-selection--single {
+    border-color: var(--accent-teal);
+    box-shadow: 0 0 0 0.2rem rgba(31, 174, 156, 0.18);
+}
+
+body .select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: var(--sc-text);
+    padding-left: 0.9rem;
+    padding-right: 2rem;
+    line-height: 40px;
+}
+
+body .select2-container--default .select2-selection--single .select2-selection__placeholder {
+    color: var(--sc-text-muted);
+}
+
+body .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 40px;
+    right: 0.6rem;
+}
+
+body .select2-container--default .select2-selection--single .select2-selection__arrow b {
+    border-color: var(--sc-text-muted) transparent transparent transparent;
+}
+
+body .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+    border-color: transparent transparent var(--sc-text-muted) transparent;
+}
+
+body .select2-container--default .select2-selection--single .select2-selection__clear {
+    color: var(--sc-text-muted);
+    margin-right: 0.3rem;
+}
+
+body .select2-dropdown {
+    background: var(--surface-card);
+    border: 1px solid var(--brand-200);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 14px 32px rgba(var(--shadow-rgb), 0.3);
+}
+
+body .select2-container--default .select2-search--dropdown {
+    padding: 0.6rem;
+    background: var(--surface-card);
+}
+
+body .select2-container--default .select2-search--dropdown .select2-search__field {
+    background: var(--sc-bg);
+    color: var(--sc-text);
+    border: 1px solid var(--brand-200);
+    border-radius: 8px;
+    padding: 0.45rem 0.7rem;
+    outline: none;
+}
+
+body .select2-container--default .select2-search--dropdown .select2-search__field:focus {
+    border-color: var(--accent-teal);
+}
+
+body .select2-container--default .select2-results {
+    background: var(--surface-card);
+}
+
+body .select2-container--default .select2-results > .select2-results__options {
+    max-height: 260px;
+}
+
+body .select2-container--default .select2-results__option {
+    color: var(--sc-text);
+    font-size: 0.9rem;
+    padding: 0.55rem 0.9rem;
+}
+
+body .select2-container--default .select2-results__group {
+    color: var(--sc-text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.5rem 0.9rem 0.25rem;
+}
+
+body .select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background: var(--brand-700);
+    color: #fff;
+}
+
+body .select2-container--default .select2-results__option[aria-selected=true] {
+    background: rgba(var(--brand-700-rgb), 0.3);
+    color: var(--sc-text);
+}
+
+body .select2-container--default .select2-results__option[aria-selected=true].select2-results__option--highlighted {
+    background: var(--brand-700);
+    color: #fff;
+}
+
+body .select2-container--default .select2-results__option--disabled {
+    display: none;
+}
+
+body .select2-container--default .select2-results__message {
+    color: var(--sc-text-muted);
 }
 
 /* ===== DataTables.net — expand-row tables (reusable across list pages) ===== */
