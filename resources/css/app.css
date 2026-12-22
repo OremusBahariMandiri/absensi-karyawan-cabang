@@ -2130,6 +2130,19 @@ body.cmdk-open {
     margin-top: 0.75rem;
 }
 
+.generic-card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--sc-text);
+}
+
+.generic-card-empty {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    color: var(--sc-text-muted);
+    font-size: 0.9rem;
+}
+
 /* ===== Select2 — theme alignment (global, used by filters & forms) =====
    Specificity is boosted with a `body` ancestor on every rule because the
    Select2 CDN stylesheet is injected via @stack('styles'), which renders

@@ -16,7 +16,7 @@
         <div class="form-page-header no-divider">
             <div class="icon-box"><i class="bi bi-person-gear"></i></div>
             <div>
-                <h5>Edit Pengguna</h5>
+                <h5>Informasi Pengguna</h5>
                 <p>Perbarui data pengguna.</p>
             </div>
         </div>

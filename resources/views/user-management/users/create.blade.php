@@ -16,7 +16,7 @@
         <div class="form-page-header no-divider">
             <div class="icon-box"><i class="bi bi-person-plus"></i></div>
             <div>
-                <h5>Tambah Pengguna</h5>
+                <h5>Informasi Pengguna</h5>
                 <p>Lengkapi data pengguna baru di bawah ini.</p>
             </div>
         </div>
