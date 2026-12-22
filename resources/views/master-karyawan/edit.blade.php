@@ -1,14 +1,23 @@
 @extends('layouts.app')
 
 @section('title', 'Atur Operasional Karyawan')
+@section('inline_header', 'yes')
+
+@push('styles')
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+@endpush
 
 @section('content')
-    <a href="{{ route('master-karyawan.index') }}" class="back-link">
-        <i class="bi bi-arrow-left"></i> Kembali
-    </a>
+    <x-page-header title="Atur Operasional Karyawan">
+        <x-slot:actions>
+            <a href="{{ route('master-karyawan.index') }}" class="btn-back">
+                <i class="bi bi-arrow-left"></i> Kembali
+            </a>
+        </x-slot:actions>
+    </x-page-header>
 
     <div class="page-card">
-        <div class="form-page-header">
+        <div class="form-page-header no-divider">
             <div class="icon-box"><i class="bi bi-person-workspace"></i></div>
             <div>
                 <h5>{{ $karyawan->nama_karyawan }}</h5>
@@ -23,8 +32,8 @@
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
                         <label class="form-label">Lokasi Kerja</label>
-                        <select name="lokasi_kerja_id" class="form-select @error('lokasi_kerja_id') is-invalid @enderror">
-                            <option value="">-- Pilih Lokasi Kerja --</option>
+                        <select name="lokasi_kerja_id" class="form-select select2-form @error('lokasi_kerja_id') is-invalid @enderror" data-placeholder="-- Pilih Lokasi Kerja --">
+                            <option value=""></option>
                             @foreach ($lokasiKerjas as $lokasi)
                                 <option value="{{ $lokasi->id }}" {{ old('lokasi_kerja_id', $karyawan->lokasi_kerja_id) == $lokasi->id ? 'selected' : '' }}>
                                     {{ $lokasi->nama_lokasi }} ({{ $lokasi->perusahaan->nama_perusahaan ?? '-' }})
@@ -35,8 +44,8 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">Jam Kerja</label>
-                        <select name="jam_kerja_id" class="form-select @error('jam_kerja_id') is-invalid @enderror">
-                            <option value="">-- Pilih Jam Kerja --</option>
+                        <select name="jam_kerja_id" class="form-select select2-form @error('jam_kerja_id') is-invalid @enderror" data-placeholder="-- Pilih Jam Kerja --">
+                            <option value=""></option>
                             @foreach ($jamKerjas as $jam)
                                 <option value="{{ $jam->id }}" {{ old('jam_kerja_id', $karyawan->jam_kerja_id) == $jam->id ? 'selected' : '' }}>
                                     {{ $jam->nama_jam_kerja }} ({{ $jam->waktu_mulai->format('H:i') }}-{{ $jam->waktu_pulang->format('H:i') }})
@@ -56,11 +65,29 @@
                     </div>
                 </div>
 
-                <div class="form-actions">
+                <div class="form-actions no-divider">
                     <button type="submit" class="btn-save"><i class="bi bi-check-lg"></i> Simpan</button>
-                    <a href="{{ route('master-karyawan.index') }}" class="btn-cancel"><i class="bi bi-x-lg"></i> Batal</a>
+                    <a href="{{ route('master-karyawan.index') }}" class="btn-cancel btn-cancel-solid"><i class="bi bi-x-lg"></i> Batal</a>
                 </div>
             </form>
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(function () {
+            $('.select2-form').each(function () {
+                $(this).select2({
+                    theme: 'default',
+                    width: '100%',
+                    placeholder: $(this).data('placeholder'),
+                    allowClear: true,
+                    minimumResultsForSearch: 0,
+                });
+            });
+        });
+    </script>
+@endpush

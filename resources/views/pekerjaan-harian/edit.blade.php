@@ -13,6 +13,13 @@
     </x-page-header>
 
     <div class="page-card">
+        <div class="form-page-header no-divider">
+            <div class="icon-box"><i class="bi bi-journal-text"></i></div>
+            <div>
+                <h5>Informasi Laporan</h5>
+                <p>Perbarui laporan pekerjaan harian.</p>
+            </div>
+        </div>
         <div class="p-4">
             <form method="POST" action="{{ route('pekerjaan-harian.update', $laporan) }}">
                 @csrf

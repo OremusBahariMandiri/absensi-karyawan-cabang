@@ -16,7 +16,7 @@
         <div class="form-page-header no-divider">
             <div class="icon-box"><i class="bi bi-key-fill"></i></div>
             <div>
-                <h5>Edit Permission</h5>
+                <h5>Informasi Permission</h5>
                 <p>Perbarui data permission.</p>
             </div>
         </div>
