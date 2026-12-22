@@ -20,7 +20,7 @@
         </a>
     </div>
 
-    <div class="table-modern-wrap">
+    <div class="table-modern-wrap d-none d-md-block">
         <table id="lokasiTable" class="table table-modern mb-0 w-100">
             <thead>
                 <tr>
@@ -63,6 +63,50 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    <div class="generic-card-list d-md-none" id="lokasiCardList">
+        @forelse ($lokasiKerja as $index => $lokasi)
+            <div class="generic-card"
+                 data-nama="{{ strtolower($lokasi->nama_lokasi) }}"
+                 data-perusahaan="{{ strtolower($lokasi->perusahaan->nama_perusahaan ?? '') }}">
+                <div class="generic-card-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="generic-card-number">{{ $index + 1 }}</span>
+                        <span class="generic-card-title"><i class="bi bi-geo-alt"></i> {{ $lokasi->nama_lokasi }}</span>
+                    </div>
+                </div>
+                <div class="generic-card-grid">
+                    <div class="generic-card-field">
+                        <div class="generic-card-label">Perusahaan</div>
+                        <div class="generic-card-value">{{ $lokasi->perusahaan->nama_perusahaan ?? '-' }}</div>
+                    </div>
+                    <div class="generic-card-field">
+                        <div class="generic-card-label">Radius Absensi</div>
+                        <div class="generic-card-value"><span class="chip"><i class="bi bi-reception-4"></i> {{ $lokasi->radius_meter }} meter</span></div>
+                    </div>
+                    <div class="generic-card-field">
+                        <div class="generic-card-label">Zona Waktu</div>
+                        <div class="generic-card-value">{{ $lokasi->labelZonaWaktu() }}</div>
+                    </div>
+                </div>
+                <div class="generic-card-desc">{{ $lokasi->alamat ?? 'Tidak ada alamat.' }}</div>
+                <div class="generic-card-actions">
+                    <a href="{{ route('data-master.lokasi-kerja.edit', $lokasi) }}" class="btn-icon-action edit" title="Edit">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <form action="{{ route('data-master.lokasi-kerja.destroy', $lokasi) }}" method="POST" onsubmit="return confirm('Hapus lokasi kerja ini?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn-icon-action delete" title="Hapus">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        @empty
+            <div class="generic-card-empty">Belum ada data lokasi kerja</div>
+        @endforelse
     </div>
 
     <style>
@@ -151,8 +195,20 @@
                 },
             });
 
+            function filterKartuMobileLokasi() {
+                var keyword = ($('#dtSearchInput').val() || '').toLowerCase();
+                $('#lokasiCardList .generic-card').each(function () {
+                    var d = $(this).data();
+                    var cocok = !keyword
+                        || (d.nama + '').indexOf(keyword) !== -1
+                        || (d.perusahaan + '').indexOf(keyword) !== -1;
+                    $(this).toggleClass('d-none', !cocok);
+                });
+            }
+
             $('#dtSearchInput').on('keyup', function () {
                 table.search(this.value).draw();
+                filterKartuMobileLokasi();
             });
 
             $('#lokasiTable tbody').on('click', 'td.dt-control', function () {

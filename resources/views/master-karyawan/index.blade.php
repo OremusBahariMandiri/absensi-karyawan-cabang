@@ -26,7 +26,7 @@
         </div>
     </div>
 
-    <div class="table-modern-wrap">
+    <div class="table-modern-wrap d-none d-md-block">
         <table id="karyawanTable" class="table table-modern mb-0 w-100">
             <thead>
                 <tr>
@@ -70,6 +70,51 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    <div class="generic-card-list d-md-none" id="karyawanCardList">
+        @forelse ($karyawan as $index => $item)
+            <div class="generic-card"
+                 data-nama="{{ strtolower($item->nama_karyawan) }}"
+                 data-nrk="{{ strtolower($item->nrk) }}">
+                <div class="generic-card-header">
+                    <span class="generic-card-number">{{ $index + 1 }}</span>
+                    <div class="cell-main flex-grow-1">
+                        <div class="cell-avatar">{{ strtoupper(substr($item->nama_karyawan, 0, 1)) }}</div>
+                        <div>
+                            <div class="cell-title">{{ $item->nama_karyawan }}</div>
+                            <div class="cell-subtitle">NRK {{ $item->nrk }}</div>
+                        </div>
+                    </div>
+                    @if ($item->lokasi_kerja_fleksibel)
+                        <span class="badge-status is-aktif">Ya</span>
+                    @else
+                        <span class="badge-status is-nonaktif">Tidak</span>
+                    @endif
+                </div>
+                <div class="generic-card-grid">
+                    <div class="generic-card-field">
+                        <div class="generic-card-label">Perusahaan</div>
+                        <div class="generic-card-value">{{ $item->perusahaan->nama_perusahaan ?? '-' }}</div>
+                    </div>
+                    <div class="generic-card-field">
+                        <div class="generic-card-label">Lokasi Kerja</div>
+                        <div class="generic-card-value">{{ $item->lokasiKerja->nama_lokasi ?? '-' }}</div>
+                    </div>
+                    <div class="generic-card-field">
+                        <div class="generic-card-label">Jam Kerja</div>
+                        <div class="generic-card-value">{{ $item->jamKerja->nama_jam_kerja ?? '-' }}</div>
+                    </div>
+                </div>
+                <div class="generic-card-actions">
+                    <a href="{{ route('master-karyawan.edit', $item) }}" class="btn-icon-action edit" title="Atur Lokasi &amp; Jam Kerja">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                </div>
+            </div>
+        @empty
+            <div class="generic-card-empty">Belum ada data karyawan</div>
+        @endforelse
     </div>
 
     <style>
@@ -162,8 +207,20 @@
                 },
             });
 
+            function filterKartuMobileKaryawan() {
+                var keyword = ($('#dtSearchInput').val() || '').toLowerCase();
+                $('#karyawanCardList .generic-card').each(function () {
+                    var d = $(this).data();
+                    var cocok = !keyword
+                        || (d.nama + '').indexOf(keyword) !== -1
+                        || (d.nrk + '').indexOf(keyword) !== -1;
+                    $(this).toggleClass('d-none', !cocok);
+                });
+            }
+
             $('#dtSearchInput').on('keyup', function () {
                 table.search(this.value).draw();
+                filterKartuMobileKaryawan();
             });
 
             $('#karyawanTable tbody').on('click', 'td.dt-control', function () {

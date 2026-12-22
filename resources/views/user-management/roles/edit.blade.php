@@ -16,7 +16,7 @@
         <div class="form-page-header no-divider">
             <div class="icon-box"><i class="bi bi-shield-check"></i></div>
             <div>
-                <h5>Edit Role</h5>
+                <h5>Informasi Role</h5>
                 <p>Perbarui role dan permission-nya.</p>
             </div>
         </div>

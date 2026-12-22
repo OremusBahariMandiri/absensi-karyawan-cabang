@@ -13,6 +13,13 @@
     </x-page-header>
 
     <div class="page-card">
+        <div class="form-page-header no-divider">
+            <div class="icon-box"><i class="bi bi-journal-plus"></i></div>
+            <div>
+                <h5>Informasi Laporan</h5>
+                <p>Tambahkan laporan pekerjaan harian baru.</p>
+            </div>
+        </div>
         <div class="p-4">
             <form method="POST" action="{{ route('pekerjaan-harian.store') }}">
                 @csrf
