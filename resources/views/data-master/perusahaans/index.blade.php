@@ -15,9 +15,11 @@
             <i class="bi bi-search"></i>
             <input type="text" id="dtSearchInput" class="form-control" placeholder="Cari nama perusahaan...">
         </div>
+        @can('perusahaans.create')
         <a href="{{ route('data-master.perusahaans.create') }}" class="btn-add">
             <i class="bi bi-plus-lg"></i> Tambah
         </a>
+        @endcan
     </div>
 
     <div class="table-modern-wrap d-none d-md-block">
@@ -54,9 +56,12 @@
                         </td>
                         <td class="text-end">
                             <div class="action-group">
+                                @can('perusahaans.edit')
                                 <a href="{{ route('data-master.perusahaans.edit', $perusahaan) }}" class="btn-icon-action edit" title="Edit">
                                     <i class="bi bi-pencil"></i>
                                 </a>
+                                @endcan
+                                @can('perusahaans.delete')
                                 <form action="{{ route('data-master.perusahaans.destroy', $perusahaan) }}" method="POST" onsubmit="return confirm('Hapus perusahaan ini?');">
                                     @csrf
                                     @method('DELETE')
@@ -64,6 +69,7 @@
                                         <i class="bi bi-trash3"></i>
                                     </button>
                                 </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>
@@ -102,9 +108,12 @@
                 </div>
                 <div class="generic-card-desc">{{ $perusahaan->keterangan ?? 'Tidak ada keterangan.' }}</div>
                 <div class="generic-card-actions">
+                    @can('perusahaans.edit')
                     <a href="{{ route('data-master.perusahaans.edit', $perusahaan) }}" class="btn-icon-action edit" title="Edit">
                         <i class="bi bi-pencil"></i>
                     </a>
+                    @endcan
+                    @can('perusahaans.delete')
                     <form action="{{ route('data-master.perusahaans.destroy', $perusahaan) }}" method="POST" onsubmit="return confirm('Hapus perusahaan ini?');">
                         @csrf
                         @method('DELETE')
@@ -112,6 +121,7 @@
                             <i class="bi bi-trash3"></i>
                         </button>
                     </form>
+                    @endcan
                 </div>
             </div>
         @empty

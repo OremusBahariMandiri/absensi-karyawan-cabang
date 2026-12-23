@@ -41,6 +41,7 @@
                     <i class="bi bi-speedometer2"></i>
                     <span class="nav-label">Dashboard</span>
                 </a>
+                @canany(['users.view', 'roles.view', 'permissions.view'])
                 <div class="nav-section-title">Administrasi</div>
                 <a href="#userManagementMenu" class="nav-link dropdown-toggle {{ request()->routeIs('user-management.*') ? 'active' : '' }}"
                    data-bs-toggle="collapse" role="button"
@@ -49,20 +50,28 @@
                     <span class="nav-label">User Management</span>
                 </a>
                 <div class="collapse {{ request()->routeIs('user-management.*') ? 'show' : '' }}" id="userManagementMenu">
+                    @can('users.view')
                     <a href="{{ route('user-management.users.index') }}" class="nav-link {{ request()->routeIs('user-management.users.*') ? 'active' : '' }}">
                         <i class="bi bi-person-badge"></i>
                         <span class="nav-label">Master Pengguna</span>
                     </a>
+                    @endcan
+                    @can('roles.view')
                     <a href="{{ route('user-management.roles.index') }}" class="nav-link {{ request()->routeIs('user-management.roles.*') ? 'active' : '' }}">
                         <i class="bi bi-shield-check"></i>
                         <span class="nav-label">Master Role</span>
                     </a>
+                    @endcan
+                    @can('permissions.view')
                     <a href="{{ route('user-management.permissions.index') }}" class="nav-link {{ request()->routeIs('user-management.permissions.*') ? 'active' : '' }}">
                         <i class="bi bi-key"></i>
                         <span class="nav-label">Master Permission</span>
                     </a>
+                    @endcan
                 </div>
+                @endcanany
 
+                @canany(['master-karyawan.view', 'perusahaans.view', 'lokasi-kerja.view', 'jam-kerja.view'])
                 <a href="#dataMasterMenu" class="nav-link dropdown-toggle {{ request()->routeIs('data-master.*') || request()->routeIs('master-karyawan.*') ? 'active' : '' }}"
                    data-bs-toggle="collapse" role="button"
                    aria-expanded="{{ request()->routeIs('data-master.*') || request()->routeIs('master-karyawan.*') ? 'true' : 'false' }}">
@@ -70,23 +79,32 @@
                     <span class="nav-label">Data Master</span>
                 </a>
                 <div class="collapse {{ request()->routeIs('data-master.*') || request()->routeIs('master-karyawan.*') ? 'show' : '' }}" id="dataMasterMenu">
+                    @can('master-karyawan.view')
                     <a href="{{ route('master-karyawan.index') }}" class="nav-link {{ request()->routeIs('master-karyawan.*') ? 'active' : '' }}">
                         <i class="bi bi-person-workspace"></i>
                         <span class="nav-label">Master Karyawan</span>
                     </a>
+                    @endcan
+                    @can('perusahaans.view')
                     <a href="{{ route('data-master.perusahaans.index') }}" class="nav-link {{ request()->routeIs('data-master.perusahaans.*') ? 'active' : '' }}">
                         <i class="bi bi-building"></i>
                         <span class="nav-label">Master Perusahaan</span>
                     </a>
+                    @endcan
+                    @can('lokasi-kerja.view')
                     <a href="{{ route('data-master.lokasi-kerja.index') }}" class="nav-link {{ request()->routeIs('data-master.lokasi-kerja.*') ? 'active' : '' }}">
                         <i class="bi bi-geo-alt"></i>
                         <span class="nav-label">Master Lokasi Kerja</span>
                     </a>
+                    @endcan
+                    @can('jam-kerja.view')
                     <a href="{{ route('data-master.jam-kerja.index') }}" class="nav-link {{ request()->routeIs('data-master.jam-kerja.*') ? 'active' : '' }}">
                         <i class="bi bi-clock"></i>
                         <span class="nav-label">Master Jam Kerja</span>
                     </a>
+                    @endcan
                 </div>
+                @endcanany
 
                 <a href="#absensiMenu" class="nav-link dropdown-toggle {{ request()->routeIs('absensi.*') || request()->routeIs('pekerjaan-harian.*') ? 'active' : '' }}"
                    data-bs-toggle="collapse" role="button"

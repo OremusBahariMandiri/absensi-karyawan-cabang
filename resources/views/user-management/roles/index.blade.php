@@ -15,9 +15,11 @@
             <i class="bi bi-search"></i>
             <input type="text" id="dtSearchInput" class="form-control" placeholder="Cari nama role...">
         </div>
+        @can('roles.create')
         <a href="{{ route('user-management.roles.create') }}" class="btn-add">
             <i class="bi bi-plus-lg"></i> Tambah
         </a>
+        @endcan
     </div>
 
     <div class="table-modern-wrap d-none d-md-block">
@@ -45,9 +47,12 @@
                         <td><span class="chip"><i class="bi bi-key"></i> {{ $role->permissions_count }}</span></td>
                         <td class="text-end">
                             <div class="action-group">
+                                @can('roles.edit')
                                 <a href="{{ route('user-management.roles.edit', $role) }}" class="btn-icon-action edit" title="Edit">
                                     <i class="bi bi-pencil"></i>
                                 </a>
+                                @endcan
+                                @can('roles.delete')
                                 <form action="{{ route('user-management.roles.destroy', $role) }}" method="POST" onsubmit="return confirm('Hapus role ini?');">
                                     @csrf
                                     @method('DELETE')
@@ -55,6 +60,7 @@
                                         <i class="bi bi-trash3"></i>
                                     </button>
                                 </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>
@@ -89,9 +95,12 @@
                 <div class="generic-card-desc">{{ $role->description ?? 'Tidak ada deskripsi.' }}</div>
 
                 <div class="generic-card-actions">
+                    @can('roles.edit')
                     <a href="{{ route('user-management.roles.edit', $role) }}" class="btn-icon-action edit" title="Edit">
                         <i class="bi bi-pencil"></i>
                     </a>
+                    @endcan
+                    @can('roles.delete')
                     <form action="{{ route('user-management.roles.destroy', $role) }}" method="POST" onsubmit="return confirm('Hapus role ini?');">
                         @csrf
                         @method('DELETE')
@@ -99,6 +108,7 @@
                             <i class="bi bi-trash3"></i>
                         </button>
                     </form>
+                    @endcan
                 </div>
             </div>
         @empty
