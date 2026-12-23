@@ -15,9 +15,11 @@
             <i class="bi bi-search"></i>
             <input type="text" id="dtSearchInput" class="form-control" placeholder="Cari nama jam kerja...">
         </div>
+        @can('jam-kerja.create')
         <a href="{{ route('data-master.jam-kerja.create') }}" class="btn-add">
             <i class="bi bi-plus-lg"></i> Tambah
         </a>
+        @endcan
     </div>
 
     <div class="table-modern-wrap d-none d-md-block">
@@ -47,9 +49,12 @@
                         <td>{{ $jam->waktu_mulai->diff($jam->waktu_pulang)->format('%H jam %I menit') }}</td>
                         <td class="text-end">
                             <div class="action-group">
+                                @can('jam-kerja.edit')
                                 <a href="{{ route('data-master.jam-kerja.edit', $jam) }}" class="btn-icon-action edit" title="Edit">
                                     <i class="bi bi-pencil"></i>
                                 </a>
+                                @endcan
+                                @can('jam-kerja.delete')
                                 <form action="{{ route('data-master.jam-kerja.destroy', $jam) }}" method="POST" onsubmit="return confirm('Hapus jam kerja ini?');">
                                     @csrf
                                     @method('DELETE')
@@ -57,6 +62,7 @@
                                         <i class="bi bi-trash3"></i>
                                     </button>
                                 </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>
@@ -90,9 +96,12 @@
                     </div>
                 </div>
                 <div class="generic-card-actions">
+                    @can('jam-kerja.edit')
                     <a href="{{ route('data-master.jam-kerja.edit', $jam) }}" class="btn-icon-action edit" title="Edit">
                         <i class="bi bi-pencil"></i>
                     </a>
+                    @endcan
+                    @can('jam-kerja.delete')
                     <form action="{{ route('data-master.jam-kerja.destroy', $jam) }}" method="POST" onsubmit="return confirm('Hapus jam kerja ini?');">
                         @csrf
                         @method('DELETE')
@@ -100,6 +109,7 @@
                             <i class="bi bi-trash3"></i>
                         </button>
                     </form>
+                    @endcan
                 </div>
             </div>
         @empty

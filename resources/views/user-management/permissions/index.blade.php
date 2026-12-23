@@ -15,9 +15,11 @@
             <i class="bi bi-search"></i>
             <input type="text" id="dtSearchInput" class="form-control" placeholder="Cari nama permission...">
         </div>
+        @can('permissions.create')
         <a href="{{ route('user-management.permissions.create') }}" class="btn-add">
             <i class="bi bi-plus-lg"></i> Tambah
         </a>
+        @endcan
     </div>
 
     <div class="table-modern-wrap d-none d-md-block">
@@ -43,9 +45,12 @@
                         <td><span class="chip"><i class="bi bi-shield-check"></i> {{ $permission->roles_count }}</span></td>
                         <td class="text-end">
                             <div class="action-group">
+                                @can('permissions.edit')
                                 <a href="{{ route('user-management.permissions.edit', $permission) }}" class="btn-icon-action edit" title="Edit">
                                     <i class="bi bi-pencil"></i>
                                 </a>
+                                @endcan
+                                @can('permissions.delete')
                                 <form action="{{ route('user-management.permissions.destroy', $permission) }}" method="POST" onsubmit="return confirm('Hapus permission ini?');">
                                     @csrf
                                     @method('DELETE')
@@ -53,6 +58,7 @@
                                         <i class="bi bi-trash3"></i>
                                     </button>
                                 </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>
@@ -83,9 +89,12 @@
                 <div class="generic-card-desc">{{ $permission->description ?? 'Tidak ada deskripsi.' }}</div>
 
                 <div class="generic-card-actions">
+                    @can('permissions.edit')
                     <a href="{{ route('user-management.permissions.edit', $permission) }}" class="btn-icon-action edit" title="Edit">
                         <i class="bi bi-pencil"></i>
                     </a>
+                    @endcan
+                    @can('permissions.delete')
                     <form action="{{ route('user-management.permissions.destroy', $permission) }}" method="POST" onsubmit="return confirm('Hapus permission ini?');">
                         @csrf
                         @method('DELETE')
@@ -93,6 +102,7 @@
                             <i class="bi bi-trash3"></i>
                         </button>
                     </form>
+                    @endcan
                 </div>
             </div>
         @empty

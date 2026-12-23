@@ -30,9 +30,11 @@
                 @endforeach
             </select>
         </div>
+        @can('users.create')
         <a href="{{ route('user-management.users.create') }}" class="btn-add">
             <i class="bi bi-plus-lg"></i> Tambah
         </a>
+        @endcan
     </div>
 
     <div class="table-modern-wrap d-none d-md-block">
@@ -76,9 +78,12 @@
                         </td>
                         <td class="text-end">
                             <div class="action-group">
+                                @can('users.edit')
                                 <a href="{{ route('user-management.users.edit', $user) }}" class="btn-icon-action edit" title="Edit">
                                     <i class="bi bi-pencil"></i>
                                 </a>
+                                @endcan
+                                @can('users.delete')
                                 <form action="{{ route('user-management.users.destroy', $user) }}" method="POST" onsubmit="return confirm('Hapus pengguna ini?');">
                                     @csrf
                                     @method('DELETE')
@@ -86,6 +91,7 @@
                                         <i class="bi bi-trash3"></i>
                                     </button>
                                 </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>
@@ -136,9 +142,12 @@
                 </div>
 
                 <div class="generic-card-actions">
+                    @can('users.edit')
                     <a href="{{ route('user-management.users.edit', $user) }}" class="btn-icon-action edit" title="Edit">
                         <i class="bi bi-pencil"></i>
                     </a>
+                    @endcan
+                    @can('users.delete')
                     <form action="{{ route('user-management.users.destroy', $user) }}" method="POST" onsubmit="return confirm('Hapus pengguna ini?');">
                         @csrf
                         @method('DELETE')
@@ -146,6 +155,7 @@
                             <i class="bi bi-trash3"></i>
                         </button>
                     </form>
+                    @endcan
                 </div>
             </div>
         @empty
