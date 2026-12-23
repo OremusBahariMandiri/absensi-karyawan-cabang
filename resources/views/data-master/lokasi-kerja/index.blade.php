@@ -15,9 +15,11 @@
             <i class="bi bi-search"></i>
             <input type="text" id="dtSearchInput" class="form-control" placeholder="Cari nama lokasi...">
         </div>
+        @can('lokasi-kerja.create')
         <a href="{{ route('data-master.lokasi-kerja.create') }}" class="btn-add">
             <i class="bi bi-plus-lg"></i> Tambah
         </a>
+        @endcan
     </div>
 
     <div class="table-modern-wrap d-none d-md-block">
@@ -46,9 +48,12 @@
                         <td><span class="chip"><i class="bi bi-reception-4"></i> {{ $lokasi->radius_meter }} meter</span></td>
                         <td class="text-end">
                             <div class="action-group">
+                                @can('lokasi-kerja.edit')
                                 <a href="{{ route('data-master.lokasi-kerja.edit', $lokasi) }}" class="btn-icon-action edit" title="Edit">
                                     <i class="bi bi-pencil"></i>
                                 </a>
+                                @endcan
+                                @can('lokasi-kerja.delete')
                                 <form action="{{ route('data-master.lokasi-kerja.destroy', $lokasi) }}" method="POST" onsubmit="return confirm('Hapus lokasi kerja ini?');">
                                     @csrf
                                     @method('DELETE')
@@ -56,6 +61,7 @@
                                         <i class="bi bi-trash3"></i>
                                     </button>
                                 </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>
@@ -92,9 +98,12 @@
                 </div>
                 <div class="generic-card-desc">{{ $lokasi->alamat ?? 'Tidak ada alamat.' }}</div>
                 <div class="generic-card-actions">
+                    @can('lokasi-kerja.edit')
                     <a href="{{ route('data-master.lokasi-kerja.edit', $lokasi) }}" class="btn-icon-action edit" title="Edit">
                         <i class="bi bi-pencil"></i>
                     </a>
+                    @endcan
+                    @can('lokasi-kerja.delete')
                     <form action="{{ route('data-master.lokasi-kerja.destroy', $lokasi) }}" method="POST" onsubmit="return confirm('Hapus lokasi kerja ini?');">
                         @csrf
                         @method('DELETE')
@@ -102,6 +111,7 @@
                             <i class="bi bi-trash3"></i>
                         </button>
                     </form>
+                    @endcan
                 </div>
             </div>
         @empty

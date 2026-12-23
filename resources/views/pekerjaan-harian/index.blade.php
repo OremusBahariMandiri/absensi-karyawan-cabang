@@ -29,6 +29,7 @@
                 </button>
             </div>
         </div>
+        @can('pekerjaan-harian.create')
         @if ($absensiHariIni && $absensiHariIni->sudahCheckin())
             <a href="{{ route('pekerjaan-harian.create') }}" class="btn-add">
                 <i class="bi bi-plus-lg"></i> Tambah
@@ -38,6 +39,7 @@
                 <i class="bi bi-info-circle"></i> Check-in absensi dahulu untuk membuat laporan
             </span>
         @endif
+        @endcan
     </div>
 
     <div class="table-modern-wrap d-none d-md-block">
@@ -63,9 +65,12 @@
                         </td>
                         <td class="text-end">
                             <div class="action-group">
+                                @can('pekerjaan-harian.edit')
                                 <a href="{{ route('pekerjaan-harian.edit', $item) }}" class="btn-icon-action edit" title="Edit">
                                     <i class="bi bi-pencil"></i>
                                 </a>
+                                @endcan
+                                @can('pekerjaan-harian.delete')
                                 <form action="{{ route('pekerjaan-harian.destroy', $item) }}" method="POST" onsubmit="return confirm('Hapus laporan pekerjaan ini?');">
                                     @csrf
                                     @method('DELETE')
@@ -73,6 +78,7 @@
                                         <i class="bi bi-trash3"></i>
                                     </button>
                                 </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>
@@ -98,9 +104,12 @@
                 </div>
                 <div class="laporan-card-desc">{{ $item->deskripsi_pekerjaan }}</div>
                 <div class="laporan-card-actions">
+                    @can('pekerjaan-harian.edit')
                     <a href="{{ route('pekerjaan-harian.edit', $item) }}" class="btn-icon-action edit" title="Edit">
                         <i class="bi bi-pencil"></i>
                     </a>
+                    @endcan
+                    @can('pekerjaan-harian.delete')
                     <form action="{{ route('pekerjaan-harian.destroy', $item) }}" method="POST" onsubmit="return confirm('Hapus laporan pekerjaan ini?');">
                         @csrf
                         @method('DELETE')
@@ -108,6 +117,7 @@
                             <i class="bi bi-trash3"></i>
                         </button>
                     </form>
+                    @endcan
                 </div>
             </div>
         @empty

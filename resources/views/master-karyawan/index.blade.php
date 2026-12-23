@@ -60,9 +60,11 @@
                         </td>
                         <td class="text-end">
                             <div class="action-group">
+                                @can('master-karyawan.edit')
                                 <a href="{{ route('master-karyawan.edit', $item) }}" class="btn-icon-action edit" title="Atur Lokasi &amp; Jam Kerja">
                                     <i class="bi bi-pencil"></i>
                                 </a>
+                                @endcan
                             </div>
                         </td>
                     </tr>
@@ -107,9 +109,11 @@
                     </div>
                 </div>
                 <div class="generic-card-actions">
+                    @can('master-karyawan.edit')
                     <a href="{{ route('master-karyawan.edit', $item) }}" class="btn-icon-action edit" title="Atur Lokasi &amp; Jam Kerja">
                         <i class="bi bi-pencil"></i>
                     </a>
+                    @endcan
                 </div>
             </div>
         @empty
