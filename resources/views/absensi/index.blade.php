@@ -308,6 +308,11 @@
         </div>
     </div>
 
+    <!-- Popup zoom foto: modal terpisah dari foto aslinya -->
+    <div class="foto-zoom-popup" id="fotoZoomPopup">
+        <span class="foto-zoom-popup-label" id="fotoZoomPopupLabel"></span>
+    </div>
+
     <style>
         .child-row-panel {
             display: flex;
@@ -439,12 +444,48 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            position: relative;
+            cursor: zoom-in;
         }
 
         .detail-absensi-photo {
             width: 100%;
             height: 100%;
             object-fit: cover;
+        }
+
+        /* ===== Popup zoom foto (modal terpisah, foto asli di modalDetailAbsensi tidak ikut membesar) ===== */
+        .foto-zoom-popup {
+            display: none;
+            position: fixed;
+            z-index: 1090;
+            width: 320px;
+            height: 320px;
+            border-radius: 14px;
+            overflow: hidden;
+            background-color: var(--surface-card);
+            background-repeat: no-repeat;
+            border: 2px solid var(--brand-700);
+            box-shadow: 0 20px 45px rgba(var(--shadow-rgb), 0.4);
+            pointer-events: none;
+        }
+
+        .foto-zoom-popup.is-active {
+            display: block;
+        }
+
+        .foto-zoom-popup-label {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 0.35rem 0.75rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #fff;
+            background: rgba(var(--shadow-rgb), 0.55);
         }
 
         .detail-absensi-nofoto {
@@ -534,6 +575,65 @@
                     placeholder.classList.remove('d-none');
                 }
             }
+
+            // Zoom foto: foto asli di modal tetap diam, hasil zoom tampil di popup terpisah
+            // yang mengikuti posisi kursor (seperti kaca pembesar produk e-commerce).
+            var zoomPopup = document.getElementById('fotoZoomPopup');
+            var zoomPopupLabel = document.getElementById('fotoZoomPopupLabel');
+            var ZOOM_SCALE = 2.5;
+
+            function posisikanPopup(wrap) {
+                var rect = wrap.getBoundingClientRect();
+                var popupWidth = zoomPopup.offsetWidth;
+                var popupHeight = zoomPopup.offsetHeight;
+                var gap = 10;
+                var naikkan = 45;
+
+                var left = rect.right + gap;
+                if (left + popupWidth > window.innerWidth - 8) {
+                    left = rect.left - popupWidth - gap;
+                }
+                if (left < 8) {
+                    left = Math.max(8, Math.min(window.innerWidth - popupWidth - 8, rect.left));
+                }
+
+                var top = rect.top - naikkan;
+                top = Math.max(8, Math.min(window.innerHeight - popupHeight - 8, top));
+
+                zoomPopup.style.left = left + 'px';
+                zoomPopup.style.top = top + 'px';
+            }
+
+            document.querySelectorAll('.detail-absensi-photo-wrap').forEach(function (wrap) {
+                var img = wrap.querySelector('.detail-absensi-photo');
+                var labelEl = wrap.closest('.detail-absensi-section')?.querySelector('.detail-absensi-label');
+                if (!img) return;
+
+                wrap.addEventListener('mouseenter', function () {
+                    if (img.classList.contains('d-none') || !img.src) return;
+                    zoomPopup.style.backgroundImage = 'url(' + img.src + ')';
+                    zoomPopup.style.backgroundSize = (ZOOM_SCALE * 100) + '%';
+                    zoomPopupLabel.textContent = labelEl ? labelEl.textContent.trim() : '';
+                    posisikanPopup(wrap);
+                    zoomPopup.classList.add('is-active');
+                });
+
+                wrap.addEventListener('mousemove', function (e) {
+                    if (!zoomPopup.classList.contains('is-active')) return;
+                    var rect = wrap.getBoundingClientRect();
+                    var x = ((e.clientX - rect.left) / rect.width) * 100;
+                    var y = ((e.clientY - rect.top) / rect.height) * 100;
+                    zoomPopup.style.backgroundPosition = x + '% ' + y + '%';
+                });
+
+                wrap.addEventListener('mouseleave', function () {
+                    zoomPopup.classList.remove('is-active');
+                });
+            });
+
+            modalEl.addEventListener('hide.bs.modal', function () {
+                zoomPopup.classList.remove('is-active');
+            });
         });
     </script>
 @endpush
